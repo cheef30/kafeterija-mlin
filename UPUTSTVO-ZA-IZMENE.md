@@ -53,7 +53,7 @@ Opoziv pristupa: obrišite token na GitHub-u. Kad token istekne, admin javlja �
 
 ### Važno za Stefana
 - Admin piše direktno na `main`. Pre ručnog rada uvek `git pull`.
-- Admin zahteva automatsku objavu (GitHub Actions). Dok nije uključena, izmene iz admina se čuvaju u repou, ali sajt se ne osvežava dok ne pokrenete `git pull` i `npm run deploy`. Uključivanje je opisano dole, u odeljku „Objava”.
+- Admin koristi automatsku objavu (GitHub Actions, uključena). Posle „Objavi na sajt” admin prati gradnju i javi kad je sajt osvežen.
 
 ---
 
@@ -166,27 +166,15 @@ Najlakše kroz admin panel (Slike → Dodaj slike). Ručno, sa računara:
 4. U adminu ili u `data/slike.json` postavite kategoriju, lokaciju i naslov, pa commit + push.
 
 ## Objava
-Sada (sajt se objavljuje sa grane `gh-pages`):
+Objava je automatska: svaki commit na `main` (iz admin panela ili sa računara) pokreće GitHub Actions, koji gradi sajt i objavljuje ga za 1 do 2 minuta.
 ```bash
+git pull           # uvek prvo, admin panel piše direktno na main
 git add -A
 git commit -m "Meni: cene za Terazije"
-git push
-npm run deploy     # gradi sajt i šalje ga na gh-pages, živo za 1 do 2 minuta
+git push           # sajt se sam objavi, napredak: GitHub → Actions
 ```
 
-Kad se uključi automatska objava (jednom, vidi ispod), dovoljno je `git push`.
-
-### Uključivanje automatske objave (commit + push = sajt se sam ažurira)
-GitHub token na ovom računaru nema dozvolu za workflow fajlove, pa je workflow spreman u `docs/github-actions-deploy.yml`. Jednom uradite:
-```bash
-gh auth refresh -h github.com -s workflow
-mkdir -p .github/workflows
-git mv docs/github-actions-deploy.yml .github/workflows/deploy.yml
-git commit -m "Objava preko GitHub Actions"
-git push
-gh api -X PUT repos/cheef30/kafeterija-mlin/pages -f build_type=workflow
-```
-Od tada: commit + push na `main` = sajt se sam objavi (napredak: GitHub → Actions).
+Rezerva, ako Actions ikad ne radi: `npm run deploy` gradi sajt lokalno i šalje ga na granu `gh-pages`. Tada u podešavanjima Pages izvor treba vratiti na granu `gh-pages` (`gh api -X PUT repos/cheef30/kafeterija-mlin/pages -f build_type=legacy`).
 
 Sajt: https://cheef30.github.io/kafeterija-mlin/
 
