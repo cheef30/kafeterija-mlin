@@ -1,0 +1,13 @@
+{
+  "name": "Mlin Admin",
+  "short_name": "Mlin Admin",
+  "start_url": "/kafeterija-mlin/admin/",
+  "scope": "/kafeterija-mlin/admin/",
+  "display": "standalone",
+  "background_color": "#F4EFE6",
+  "theme_color": "#1F1B17",
+  "icons": [
+    { "src": "/kafeterija-mlin/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/kafeterija-mlin/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
