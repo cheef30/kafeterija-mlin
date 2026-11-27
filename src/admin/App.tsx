@@ -3,7 +3,7 @@ import { wordmarkSVG } from '../lib/wordmark.mjs';
 import { LOKACIJE, type ShopFajl, type SlikeFajl } from '../lib/model';
 import {
   useStore, prijava, odjava, sacuvaniKljuc, ucitaj, podaci, brojIzmena, izmenjeniFajlovi, NAZIV_FAJLA,
-  odbaci, objavi, proveraPreObjave, zatvoriObjavu, poslednjiCommit, state,
+  odbaci, objavi, proveraPreObjave, zatvoriObjavu, poslednjiCommit,
 } from './store';
 import { useRoute, navigate } from './router';
 import { Btn, Card, Confirm, Field, Input, Modal, PageHead, TextArea } from './ui';
@@ -248,11 +248,11 @@ function Pregled() {
         </Card>
         <Card title="Poslednja objava">
           {commit ? (
-            <>
+            <div class="a-stack">
               <p class="a-big">{new Date(commit.datum).toLocaleString('sr-Latn-RS', { dateStyle: 'medium', timeStyle: 'short' })}</p>
               <p class="a-muted">{commit.poruka}</p>
               <p class="a-muted">Autor: {commit.autor}</p>
-            </>
+            </div>
           ) : <p class="a-muted">Učitavam…</p>}
           <a class="a-link" href={SAJT} target="_blank" rel="noopener">Otvori sajt ↗</a>
         </Card>

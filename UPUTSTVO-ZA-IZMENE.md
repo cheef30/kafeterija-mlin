@@ -1,10 +1,64 @@
 # Uputstvo za izmene · Kafeterija Mlin
 
-Sav sadržaj koji se menja živi u folderu `data/`. Dizajn se ne dira. Posle izmene uradite **commit + push** na `main` i sajt se sam objavi za oko 2 minuta (GitHub Actions → Pages).
+Sadržaj se menja na dva načina:
+1. **Admin panel** (za klijenta i za svakodnevne izmene): https://cheef30.github.io/kafeterija-mlin/admin/
+2. **Ručno**, u fajlovima u folderu `data/` (za Stefana).
 
-Pravilo za sve fajlove: vrednost koju još nemamo piše se kao `"TODO"`. Sajt tada prikazuje „uskoro” i nikad ne izmišlja podatak.
+Oba načina menjaju iste fajlove u repou. Pravilo za sve: vrednost koju još nemamo piše se kao `"TODO"` (ili prazno u adminu). Sajt tada prikazuje „uskoro” i nikad ne izmišlja podatak.
 
 ---
+
+## Admin panel
+
+### Šta može
+| Odeljak | Šta se menja |
+|---|---|
+| Slike | otpremanje fotografija, kategorija (gde se pojavljuje), lokacija, opis (alt), tačka fokusa, redosled, brisanje |
+| Proizvodi | dodavanje, izmena, dupliranje, brisanje, redosled; naziv, opisi, cena i akcijska cena, veličine, boje, detalji (materijal, zapremina…), dostupnost, zaliha, šifra, fotografije, vidljivost, istaknuto, limitirano |
+| Meni i cene | stavke i cene po lokaciji, kategorije menija |
+| Lokacije i radno vreme | radno vreme (i za Google), opis, oznaka, adresa, link ka recenzijama |
+| Novosti i izdvajamo | What's New i dve kartice „Izdvajamo” |
+| Podešavanja | mejl, telefon, Instagram, kategorije proizvoda |
+
+### Kako radi
+- Sve izmene su prvo **nacrt** (žuta traka na vrhu pokazuje koliko ih ima).
+- **Objavi na sajt** šalje sve izmene odjednom u repo (jedan commit na `main`). GitHub zatim gradi sajt i on je živ za oko 1 minut.
+- Pre objave admin traži opis (alt) za svaku sliku i lokaciju gde je obavezna.
+- Fotografije se obrađuju u browseru: ispravna rotacija, širine 480 do 2400 px, WebP + JPG, bez GPS i drugih podataka iz telefona.
+- Ako je neko u međuvremenu menjao isti deo (npr. Stefan ručno), admin to prijavi umesto da prepiše tuđu izmenu.
+
+### Kategorije slika (gde se slika pojavljuje)
+| Kategorija | Gde | Koliko se prikazuje |
+|---|---|---|
+| Naslovna fotografija | vrh početne strane | prva |
+| Fotografija lokacije | kartica lokacije na početnoj (bira se lokacija) | prva za tu lokaciju |
+| Meni: naslovna | vrh menija lokacije | prva za tu lokaciju |
+| Meni: jelovnik | fotografija/sken jelovnika u meniju lokacije | sve za tu lokaciju |
+| Iz našeg menija | galerija hrane i pića na početnoj | prvih 8 |
+| Pržionica | sekcija Pržionica | prva |
+| Espresso Bike | sekcija Espresso Bike | prva |
+| Izdvajamo, Proizvod, Novost | biraju se u kartici, proizvodu ili novosti | po izboru |
+| Biblioteka | ne prikazuje se automatski | nijedna |
+
+Redosled menjate u prozoru slike („Postavi kao prvu”, „Napred”, „Nazad”).
+
+### Pristupni ključ (Stefan pravi jednom po osobi)
+1. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
+2. Ime: „Mlin admin Borislav”. Trajanje: 1 godina (upišite podsetnik za obnovu).
+3. Repository access: **Only select repositories** → `cheef30/kafeterija-mlin`.
+4. Permissions → Repository permissions: **Contents: Read and write**, **Actions: Read-only** (Metadata se uključi sama).
+5. Generate token, kopirajte ga i pošaljite klijentu privatno (ne u grupni chat). Klijent ga unese jednom na svakom uređaju.
+
+Opoziv pristupa: obrišite token na GitHub-u. Kad token istekne, admin javlja „Ključ nije ispravan ili je istekao”, pa napravite novi.
+
+### Važno za Stefana
+- Admin piše direktno na `main`. Pre ručnog rada uvek `git pull`.
+- Admin zahteva automatsku objavu (GitHub Actions). Dok nije uključena, izmene iz admina se čuvaju u repou, ali sajt se ne osvežava dok ne pokrenete `git pull` i `npm run deploy`. Uključivanje je opisano dole, u odeljku „Objava”.
+
+---
+
+## Ručne izmene u fajlovima (za Stefana)
+Sve ispod može i kroz admin panel; ovo je za rad direktno u kodu.
 
 ## Radno vreme
 Fajl: `data/lokacije.json`, polje `radnoVreme` (tekst koji se prikazuje) i `openingHoursSchema` (za Google, format schema.org).
@@ -57,30 +111,38 @@ Fajl: `data/novosti.json`. Na početnoj se prikazuju 3 najnovije (po datumu).
   "link": "meni#vozdovac"
 }
 ```
-`slika` je ID iz `scripts/images.config.mjs` (može i `null`). `link` je opcionalan.
+`slika` je `id` iz `data/slike.json` (može i `null`). `link` je opcionalan.
 
 ## Proizvod u Shop-u
-Fajl: `data/shop.json`, niz `proizvodi`.
+Fajl: `data/shop.json`. Kategorije su u nizu `kategorije`, proizvodi u nizu `proizvodi` (redosled = redosled na sajtu). Svaki objavljen proizvod dobija svoju stranu `/shop/{id}/`.
 ```json
 {
-  "id": "ceger-kraft",
-  "sku": "TODO",
-  "naziv": "Ceger МЛИН",
-  "opis": "Platneni ceger sa logom.",
+  "id": "ceger-natur",
+  "sku": "",
+  "naziv": "Ceger МЛИН natur",
+  "opis": "Kratak opis za karticu.",
+  "opisDugi": "Duži opis za stranu proizvoda.
+
+Prazan red pravi novi pasus.",
   "kategorija": "cegeri",
-  "limitirano": false,
-  "cena": 1200,
-  "velicine": [],
+  "cena": 1500,
+  "akcijskaCena": 1200,
+  "velicine": ["Jedna veličina"],
   "boje": ["natur"],
-  "zaliha": "TODO",
-  "slika": "ceger",
-  "istaknuto": true
+  "detalji": [{ "naziv": "Materijal", "vrednost": "Pamuk 100%" }],
+  "dostupnost": "na-stanju",
+  "zaliha": 20,
+  "limitirano": false,
+  "sezona": "",
+  "istaknuto": true,
+  "objavljeno": true,
+  "slike": ["id-slike-1", "id-slike-2"]
 }
 ```
-- `kategorija`: `solje`, `majice` ili `cegeri` (filter na strani Shop).
-- `limitirano: true` + `"sezona": "Novogodišnja kolekcija"` daje tirkizni pečat.
-- `istaknuto: true` ga stavlja među prva 4 na početnoj.
-- `sku` i `zaliha` su spremni za kasniju online prodavnicu.
+- `cena`: broj u dinarima ili `null` (Cena uskoro). `akcijskaCena`: broj ili `null`.
+- `dostupnost`: `""` (ne prikazuje se), `na-stanju`, `po-porudzbini`, `rasprodato`.
+- `zaliha` se ne prikazuje na sajtu. `objavljeno: false` sakriva proizvod.
+- `slike`: ID-jevi iz `data/slike.json`, prva je glavna.
 
 ## Instagram
 Fajl: `data/kontakt.json`, polje `instagram`, samo handle bez @:
@@ -97,10 +159,11 @@ Fajl: `data/recenzije.json`. Dok je prazan, sekcija se ne prikazuje. Unosite sam
 Link „Sve recenzije na Google-u” se pojavljuje kad u `data/lokacije.json` upišete `googleRecenzijeUrl`.
 
 ## Nova fotografija
+Najlakše kroz admin panel (Slike → Dodaj slike). Ručno, sa računara:
 1. Sačuvajte original u `slike/` (taj folder ne ide na GitHub).
 2. Dodajte red u `scripts/images.config.mjs` (`id`, `src`, `alt` na srpskom, po želji `crop` i `tone: 'telefon'`).
-3. Pokrenite `npm run images`. Skripta uklanja EXIF/GPS i pravi AVIF, WebP i JPG.
-4. Koristite `id` u JSON fajlu i uradite commit + push (fajlovi iz `public/img/` idu u repo).
+3. Pokrenite `npm run images`. Skripta uklanja EXIF/GPS, pravi AVIF, WebP i JPG i upisuje sliku u `data/slike.json` (kategorija „Biblioteka”).
+4. U adminu ili u `data/slike.json` postavite kategoriju, lokaciju i naslov, pa commit + push.
 
 ## Objava
 Sada (sajt se objavljuje sa grane `gh-pages`):

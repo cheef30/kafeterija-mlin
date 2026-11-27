@@ -677,7 +677,7 @@ a.product__img { display: block; text-decoration: none; }
 }
 .product__dost[data-dost='rasprodato'] { color: var(--siva); }
 .product__dost[data-dost='po-porudzbini'] { color: var(--bakar-tekst); }
-p.product__dost { margin-left: 0; }
+p.product__dost { margin-left: 0; justify-self: start; }
 .crumbs { padding-top: clamp(1.5rem, 3vw, 2.5rem); color: var(--siva); }
 .crumbs a { color: inherit; display: inline-flex; min-height: 44px; align-items: center; }
 .pdp { display: grid; gap: clamp(2rem, 4vw, 4.5rem); padding-block: 1rem var(--sec-y); }

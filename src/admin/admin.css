@@ -248,8 +248,9 @@ progress { width: 100%; height: 8px; accent-color: var(--tirkiz-tamni); }
 .a-editor { display: grid; gap: 24px; }
 @media (min-width: 860px) { .a-editor { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
 .a-editor__media, .a-editor__fields { display: grid; gap: 14px; align-content: start; }
-.a-focus { position: relative; cursor: crosshair; border-radius: 8px; overflow: hidden; background: var(--linija); }
-.a-focus .a-thumb { height: auto; max-height: 460px; object-fit: contain; margin: 0 auto; }
+.a-focus-wrap { background: var(--linija); border-radius: 8px; display: grid; place-items: center; }
+.a-focus { position: relative; cursor: crosshair; width: fit-content; max-width: 100%; line-height: 0; }
+.a-focus .a-thumb { width: auto; max-width: 100%; height: auto; max-height: 460px; object-fit: initial; }
 .a-focus__dot { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--grafit), 0 2px 8px rgba(0, 0, 0, .4); pointer-events: none; }
 .a-crops { display: grid; grid-template-columns: 1fr 1.6fr 0.8fr; gap: 10px; align-items: end; }
 .a-crops figure { margin: 0; display: grid; gap: 4px; }
@@ -340,3 +341,20 @@ progress { width: 100%; height: 8px; accent-color: var(--tirkiz-tamni); }
 @keyframes a-spin { to { transform: rotate(360deg); } }
 @media (max-width: 900px) { .a-deploy { left: 16px; right: 16px; width: auto; bottom: 84px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: 2s !important; } }
+
+/* Tabela proizvoda na telefonu: kartice */
+@media (max-width: 700px) {
+  .a-table:not(.a-table--edit) thead { display: none; }
+  .a-table:not(.a-table--edit) tr { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px; border-bottom: 1px solid var(--linija); }
+  .a-table:not(.a-table--edit) tr:last-child { border-bottom: 0; }
+  .a-table:not(.a-table--edit) td { border: 0; padding: 0; }
+  .a-table:not(.a-table--edit) td:nth-child(1) { grid-row: 1 / span 3; }
+  .a-table:not(.a-table--edit) td:nth-child(2) { grid-column: 2; grid-row: 1; }
+  .a-table:not(.a-table--edit) td:nth-child(3) { grid-column: 2; grid-row: 2; white-space: normal; }
+  .a-table:not(.a-table--edit) td:nth-child(4) { grid-column: 2; grid-row: 3; }
+  .a-table:not(.a-table--edit) td:nth-child(5) { grid-column: 3; grid-row: 1 / span 2; display: grid; align-content: start; }
+  .a-table:not(.a-table--edit) td:nth-child(6) { grid-column: 1 / -1; text-align: left; display: flex; gap: 6px; flex-wrap: wrap; }
+}
+
+.a-stack { display: grid; gap: 4px; }
+.a-dash .a-card { align-content: start; }

@@ -232,9 +232,11 @@ function SlikaEditor({ id, onClose }: { id: string; onClose: () => void }) {
     </>}>
       <div class="a-editor">
         <div class="a-editor__media">
-          <div class="a-focus" onClick={postaviFokus as any} role="presentation">
-            <Thumb id={s.id} w={960} />
-            <span class="a-focus__dot" style={{ left: `${fx}%`, top: `${fy}%` }} aria-hidden="true" />
+          <div class="a-focus-wrap">
+            <div class="a-focus" onClick={postaviFokus as any} role="presentation">
+              <Thumb id={s.id} w={960} />
+              <span class="a-focus__dot" style={{ left: `${fx}%`, top: `${fy}%` }} aria-hidden="true" />
+            </div>
           </div>
           <p class="a-hint">Kliknite na najvažniji deo fotografije. Kad sajt mora da iseče sliku, taj deo ostaje u kadru.</p>
           <div class="a-crops" aria-label="Kako izgleda isečena">
