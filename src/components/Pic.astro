@@ -1,6 +1,6 @@
 ---
-// Responsivna slika iz public/img (AVIF, WebP, JPG) sa eksplicitnim dimenzijama.
-import images from '../generated/images.json';
+// Responsivna slika iz biblioteke (data/slike.json) sa eksplicitnim dimenzijama.
+import { slika } from '../lib/media';
 import { u } from '../lib/site';
 
 interface Props {
@@ -12,15 +12,16 @@ interface Props {
   position?: string;
 }
 const { id, sizes, class: cls = '', priority = false, alt, position } = Astro.props;
-const img = (images as Record<string, { w: number; h: number; widths: number[]; alt: string; bg: string }>)[id];
+const img = slika(id);
 if (!img) throw new Error(`Nepoznata slika: ${id}`);
-const set = (ext: string) => img.widths.map((w) => `${u(`/img/${id}-${w}.${ext}`)} ${w}w`).join(', ');
-const fallbackW = img.widths.includes(960) ? 960 : img.widths[img.widths.length - 1];
-const style = `background-color:${img.bg};${position ? `object-position:${position};` : ''}`;
+const set = (ext: string) => img.sirine.map((w) => `${u(`/img/${id}-${w}.${ext}`)} ${w}w`).join(', ');
+const fallbackW = img.sirine.includes(960) ? 960 : img.sirine[img.sirine.length - 1];
+const pos = position ?? (img.fokus && img.fokus !== '50% 50%' ? img.fokus : '');
+const style = `background-color:${img.bg};${pos ? `object-position:${pos};` : ''}`;
 ---
 <picture>
-  <source type="image/avif" srcset={set('avif')} sizes={sizes} />
-  <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+  {img.formati.includes('avif') && <source type="image/avif" srcset={set('avif')} sizes={sizes} />}
+  {img.formati.includes('webp') && <source type="image/webp" srcset={set('webp')} sizes={sizes} />}
   <img
     src={u(`/img/${id}-${fallbackW}.jpg`)}
     srcset={set('jpg')}

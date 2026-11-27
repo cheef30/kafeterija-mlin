@@ -664,3 +664,59 @@ a.ss-credit:focus-visible { outline: 2px solid currentColor; outline-offset: 4px
 a.ss-credit.ss-credit--light { --ss-accent: #e2a200; }
 a.ss-credit.ss-credit--mono { --ss-accent: currentColor; }
 @media (prefers-reduced-motion: reduce) { a.ss-credit * { transition: none !important; } }
+
+/* ---------- Shop: kartice, strana proizvoda ---------- */
+a.product__img { display: block; text-decoration: none; }
+.product__title { font-family: var(--f-display); font-stretch: 75%; font-weight: 750; font-size: clamp(1.4rem, 1.2rem + .8vw, 1.8rem); line-height: 1.05; letter-spacing: -0.005em; }
+.product__name { text-decoration: none; }
+.product__name:hover { text-decoration: underline; text-decoration-color: var(--bakar); text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+.product__price s, .pdp__price s { margin-right: 0.4em; }
+.product__dost {
+  display: inline-block; margin-left: 0.6em; padding: 0.1em 0.5em; border: 1px solid currentColor;
+  font-family: var(--f-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tirkiz-tamni);
+}
+.product__dost[data-dost='rasprodato'] { color: var(--siva); }
+.product__dost[data-dost='po-porudzbini'] { color: var(--bakar-tekst); }
+p.product__dost { margin-left: 0; }
+.crumbs { padding-top: clamp(1.5rem, 3vw, 2.5rem); color: var(--siva); }
+.crumbs a { color: inherit; display: inline-flex; min-height: 44px; align-items: center; }
+.pdp { display: grid; gap: clamp(2rem, 4vw, 4.5rem); padding-block: 1rem var(--sec-y); }
+.pdp__slides { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.pdp__slides::-webkit-scrollbar { display: none; }
+.pdp__slides li { scroll-snap-align: start; aspect-ratio: 4 / 5; overflow: hidden; background: var(--kraft); }
+.pdp__slides picture { height: 100%; }
+.pdp__slides img { width: 100%; height: 100%; object-fit: cover; }
+.pdp__thumbs { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+.pdp__thumbs a { display: block; width: 72px; height: 72px; overflow: hidden; border: 1.5px solid transparent; }
+.pdp__thumbs a:hover, .pdp__thumbs a:focus-visible { border-color: var(--grafit); }
+.pdp__thumbs picture { height: 100%; }
+.pdp__thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.pdp__none { aspect-ratio: 4 / 5; background: var(--kraft); }
+.pdp__info { display: grid; gap: 1.25rem; align-content: start; }
+.pdp__info h1 { font-size: clamp(2.6rem, 1.6rem + 4vw, 5rem); }
+.pdp__stamp { justify-self: start; background: var(--tirkiz); color: var(--grafit); border-color: var(--tirkiz); }
+.pdp__price { font-family: var(--f-mono); font-size: 1.25rem; letter-spacing: 0.02em; }
+.pdp__specs { display: grid; grid-template-columns: max-content 1fr; gap: 0.75rem 1.5rem; padding-block: 1.25rem; border-block: 1px solid var(--juta); }
+.pdp__specs dt { color: var(--siva); }
+.pdp__opts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.pdp__opts li { border: 1.5px solid var(--grafit); padding: 0.15em 0.65em; font-weight: 600; }
+.pdp__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.pdp__note { max-width: 52ch; }
+@media (min-width: 1024px) {
+  .pdp { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .pdp__info { position: sticky; top: calc(var(--header-h) + 2rem); }
+}
+
+/* ---------- Meni: jelovnik na fotografiji ---------- */
+.jelovnik { margin-top: clamp(3rem, 6vw, 5rem); }
+.jelovnik h3 { font-size: clamp(1.9rem, 1.5rem + 1.5vw, 2.6rem); padding-bottom: 0.6rem; border-bottom: 1.5px solid var(--grafit); margin-bottom: 1.5rem; }
+.jelovnik__list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.jelovnik__list a { display: grid; gap: 0.5rem; text-decoration: none; }
+.jelovnik__list picture { aspect-ratio: 3 / 4; overflow: hidden; background: var(--kraft); }
+.jelovnik__list img { width: 100%; height: 100%; object-fit: cover; }
+.jelovnik__list a:hover img { opacity: 0.9; }
+
+/* Galerija menija kad nema tačno 8 slika: ujednačen grid */
+.menu-grid--prost { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; }
+.menu-grid--prost figure { aspect-ratio: 4 / 5; grid-column: auto; grid-row: auto; }
+@media (min-width: 900px) { .menu-grid--prost { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; } }

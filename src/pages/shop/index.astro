@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import Wordmark from '../../components/Wordmark.astro';
+import { shop, objavljeni, slikeProizvoda, cene, upit, dostupnostNaziv } from '../../lib/shop';
+import { u, instagramDm } from '../../lib/site';
+
+const filteri = [
+  { id: 'sve', label: 'Sve' },
+  ...shop.kategorije.filter((k) => objavljeni.some((p) => p.kategorija === k.id)).map((k) => ({ id: k.id, label: k.naziv })),
+  ...(objavljeni.some((p) => p.limitirano) ? [{ id: 'limitirano', label: 'Limitirano' }] : []),
+];
+---
+<Base
+  title="Mlin Shop · Šolje, majice i cegeri · Kafeterija Mlin"
+  description="Mlin Shop: šolje sa logom МЛИН, novogodišnja kolekcija šolja, majice i cegeri. Upit pošaljite mejlom, preuzimanje na jednoj od tri lokacije u Beogradu."
+  current="shop"
+  path="/shop/"
+>
+  <header class="wrap page-head">
+    <h1>Mlin Shop</h1>
+    <p class="lead muted">Šolje, majice i cegeri sa logom МЛИН.</p>
+  </header>
+
+  <section class="wrap" style="padding-bottom:var(--sec-y)" id="proizvodi" aria-label="Proizvodi">
+    <p class="intro-note">Za upit o veličini i artiklu pišite nam na mejl ili u Instagram DM, odgovaramo brzo.</p>
+
+    <div class="chips" role="group" aria-label="Filtriraj proizvode">
+      {filteri.map((f, i) => (
+        <button class="chip" type="button" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>
+      ))}
+    </div>
+    <p class="sr-only" role="status" data-filter-status></p>
+
+    <ul class="products" role="list">
+      {objavljeni.map((p, pi) => {
+        const img = slikeProizvoda(p)[0];
+        const c = cene(p);
+        const dost = dostupnostNaziv(p.dostupnost);
+        return (
+          <li class="product" data-kategorija={p.kategorija} data-limitirano={String(p.limitirano)} id={p.id}>
+            <a class="product__img" href={u(`/shop/${p.id}/`)} tabindex="-1" aria-hidden="true">
+              {img
+                ? <Pic id={img} sizes="(min-width: 1200px) 24vw, (min-width: 640px) 45vw, 100vw" priority={pi === 0} alt="" />
+                : <div class="product__none"><Wordmark title="" /></div>}
+              {p.limitirano && <span class="stamp">{p.sezona || 'Limitirano'}</span>}
+            </a>
+            <h2 class="product__title"><a class="product__name" href={u(`/shop/${p.id}/`)}>{p.naziv}</a></h2>
+            <p>{p.opis}</p>
+            <p class="product__price">
+              {c.staro && <s class="muted">{c.staro}</s>} {c.sada ?? 'Cena uskoro'}
+              {dost && <span class="product__dost" data-dost={p.dostupnost}>{dost}</span>}
+            </p>
+            <div class="product__actions">
+              <a class="btn btn--sm" href={upit(p)}>Pošalji upit<span class="sr-only"> za {p.naziv}</span></a>
+              <a class="link" href={u(`/shop/${p.id}/`)}>Detalji<span class="sr-only"> o proizvodu {p.naziv}</span></a>
+              {instagramDm && <a class="link ext" href={instagramDm} target="_blank" rel="noopener">Piši nam na Instagramu</a>}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+</Base>

@@ -1,5 +1,6 @@
-// Obrada fotografija: EXIF rotacija, uklanjanje EXIF/GPS, ujednačavanje tona,
-// AVIF + WebP + JPG u više širina, manifest za komponente, logo fajlovi i og-image.
+// Obrada fotografija sa računara: EXIF rotacija, uklanjanje EXIF/GPS, ujednačavanje tona,
+// AVIF + WebP + JPG u više širina, upis u data/slike.json, logo fajlovi i og-image.
+// Slike se mogu dodavati i kroz admin panel (/admin/), bez ove skripte.
 // Pokretanje: npm run images   (dodaj --force da ponovo generiše sve)
 import sharp from 'sharp';
 import fs from 'node:fs/promises';
@@ -11,11 +12,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'slike');
 const OUT = path.join(ROOT, 'public', 'img');
-const MANIFEST = path.join(ROOT, 'src', 'generated', 'images.json');
+const LIBRARY = path.join(ROOT, 'data', 'slike.json');
 const force = process.argv.includes('--force');
 
 await fs.mkdir(OUT, { recursive: true });
-await fs.mkdir(path.dirname(MANIFEST), { recursive: true });
 
 const exists = (p) => fs.access(p).then(() => true, () => false);
 
@@ -54,7 +54,9 @@ async function prepared(item) {
   return { buf, w, h };
 }
 
-const manifest = {};
+// Biblioteka slika: tehnička polja se osvežavaju, a polja iz admin panela (naslov, alt, kategorija, lokacija, fokus) ostaju.
+const library = JSON.parse(await fs.readFile(LIBRARY, 'utf8'));
+const today = new Date().toISOString().slice(0, 10);
 for (const item of config) {
   const { buf, w, h } = await prepared(item);
   const widths = item.widths.filter((x) => x <= w);
@@ -75,15 +77,13 @@ for (const item of config) {
       await enc(sharp(buf).resize({ width })).toFile(p);
     }
   }
-  manifest[item.id] = {
-    w, h,
-    widths: uniq,
-    alt: item.alt,
-    bg: `rgb(${d.r} ${d.g} ${d.b})`,
-  };
+  const tech = { w, h, sirine: uniq, formati: ['avif', 'webp', 'jpg'], bg: `rgb(${d.r} ${d.g} ${d.b})` };
+  const existing = library.slike.find((s) => s.id === item.id);
+  if (existing) Object.assign(existing, tech);
+  else library.slike.push({ id: item.id, naslov: item.id, alt: item.alt, kategorija: 'ostalo', lokacija: '', fokus: '50% 50%', ...tech, dodato: today });
   console.log(`✓ ${item.id} ${w}x${h} [${uniq.join(', ')}]`);
 }
-await fs.writeFile(MANIFEST, JSON.stringify(manifest, null, 2));
+await fs.writeFile(LIBRARY, `${JSON.stringify(library, null, 2)}\n`);
 
 // Logo fajlovi u tri boje
 const ASSETS = path.join(ROOT, 'public', 'assets');

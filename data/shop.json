@@ -1,104 +1,185 @@
 {
-  "_napomena": "cena: broj u dinarima ili \"TODO\". kategorija: solje | majice | cegeri. limitirano: true za sezonske proizvode. slika: ID iz scripts/images.config.mjs ili null. Polja sku i zaliha su spremna za kasniju online prodavnicu.",
+  "_napomena": "Proizvodi u Shop-u. Uređuje se kroz admin panel (/admin/). cena: broj u dinarima ili null (Cena uskoro). slike: ID-jevi iz data/slike.json, prva je glavna.",
+  "kategorije": [
+    {
+      "id": "solje",
+      "naziv": "Šolje"
+    },
+    {
+      "id": "majice",
+      "naziv": "Majice"
+    },
+    {
+      "id": "cegeri",
+      "naziv": "Cegeri"
+    }
+  ],
   "proizvodi": [
     {
       "id": "novogodisnja-kolekcija",
-      "sku": "TODO",
+      "sku": "",
       "naziv": "Novogodišnja kolekcija šolja",
       "opis": "Praznične šolje sa ilustracijama. Sezonska serija.",
+      "opisDugi": "",
       "kategorija": "solje",
-      "limitirano": true,
-      "sezona": "Novogodišnja kolekcija",
-      "cena": "TODO",
+      "cena": null,
+      "akcijskaCena": null,
       "velicine": [],
       "boje": [],
-      "zaliha": "TODO",
-      "slika": "shop-novogodisnje",
-      "istaknuto": true
+      "detalji": [],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": true,
+      "sezona": "Novogodišnja kolekcija",
+      "istaknuto": true,
+      "objavljeno": true,
+      "slike": [
+        "shop-novogodisnje"
+      ]
     },
     {
       "id": "solja-logo",
-      "sku": "TODO",
+      "sku": "",
       "naziv": "Šolja МЛИН",
       "opis": "Keramička šolja sa logom, u pet boja.",
+      "opisDugi": "",
       "kategorija": "solje",
-      "limitirano": false,
-      "cena": "TODO",
+      "cena": null,
+      "akcijskaCena": null,
       "velicine": [],
-      "boje": ["narandžasta", "tirkizna", "roze", "siva", "plava"],
-      "zaliha": "TODO",
-      "slika": "shop-solje-stack",
-      "istaknuto": true
+      "boje": [
+        "narandžasta",
+        "tirkizna",
+        "roze",
+        "siva",
+        "plava"
+      ],
+      "detalji": [],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": false,
+      "sezona": "",
+      "istaknuto": true,
+      "objavljeno": true,
+      "slike": [
+        "shop-solje-stack"
+      ]
     },
     {
       "id": "solja-kit",
-      "sku": "TODO",
+      "sku": "",
       "naziv": "Šolja sa kitom",
       "opis": "Plava šolja sa ilustracijom kita i balona.",
+      "opisDugi": "",
       "kategorija": "solje",
-      "limitirano": false,
-      "cena": "TODO",
+      "cena": null,
+      "akcijskaCena": null,
       "velicine": [],
-      "boje": ["plava"],
-      "zaliha": "TODO",
-      "slika": "shop-solja-kit",
-      "istaknuto": false
+      "boje": [
+        "plava"
+      ],
+      "detalji": [],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": false,
+      "sezona": "",
+      "istaknuto": false,
+      "objavljeno": true,
+      "slike": [
+        "shop-solja-kit"
+      ]
     },
     {
       "id": "solja-bicikl",
-      "sku": "TODO",
+      "sku": "",
       "naziv": "Šolja sa biciklom",
       "opis": "Roze šolja sa ilustracijom bicikla.",
+      "opisDugi": "",
       "kategorija": "solje",
-      "limitirano": false,
-      "cena": "TODO",
+      "cena": null,
+      "akcijskaCena": null,
       "velicine": [],
-      "boje": ["roze"],
-      "zaliha": "TODO",
-      "slika": "shop-solja-bicikl",
-      "istaknuto": false
+      "boje": [
+        "roze"
+      ],
+      "detalji": [],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": false,
+      "sezona": "",
+      "istaknuto": false,
+      "objavljeno": true,
+      "slike": [
+        "shop-solja-bicikl"
+      ]
     },
     {
       "id": "majica-tirkiz",
-      "sku": "TODO",
+      "sku": "",
       "naziv": "Majica МЛИН",
       "opis": "Pamučna majica sa logom.",
+      "opisDugi": "",
       "kategorija": "majice",
+      "cena": null,
+      "akcijskaCena": null,
+      "velicine": [],
+      "boje": [
+        "tirkizna"
+      ],
+      "detalji": [],
+      "dostupnost": "",
+      "zaliha": null,
       "limitirano": false,
-      "cena": "TODO",
-      "velicine": ["TODO"],
-      "boje": ["tirkizna"],
-      "zaliha": "TODO",
-      "slika": "shop-majica-tirkiz",
-      "istaknuto": true
+      "sezona": "",
+      "istaknuto": true,
+      "objavljeno": true,
+      "slike": [
+        "shop-majica-tirkiz"
+      ]
     },
     {
       "id": "majica-zuta",
-      "sku": "TODO",
+      "sku": "",
       "naziv": "Majica МЛИН, žuta",
       "opis": "Pamučna majica sa logom.",
+      "opisDugi": "",
       "kategorija": "majice",
+      "cena": null,
+      "akcijskaCena": null,
+      "velicine": [],
+      "boje": [
+        "žuta"
+      ],
+      "detalji": [],
+      "dostupnost": "",
+      "zaliha": null,
       "limitirano": false,
-      "cena": "TODO",
-      "velicine": ["TODO"],
-      "boje": ["žuta"],
-      "zaliha": "TODO",
-      "slika": "shop-majica-zuta",
-      "istaknuto": false
+      "sezona": "",
+      "istaknuto": false,
+      "objavljeno": true,
+      "slike": [
+        "shop-majica-zuta"
+      ]
     },
     {
       "id": "ceger",
-      "sku": "TODO",
+      "sku": "",
       "naziv": "Ceger МЛИН",
       "opis": "Platneni ceger sa logom. Fotografija stiže uskoro.",
+      "opisDugi": "",
       "kategorija": "cegeri",
-      "limitirano": false,
-      "cena": "TODO",
+      "cena": null,
+      "akcijskaCena": null,
       "velicine": [],
       "boje": [],
-      "zaliha": "TODO",
-      "slika": null,
-      "istaknuto": true
+      "detalji": [],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": false,
+      "sezona": "",
+      "istaknuto": true,
+      "objavljeno": true,
+      "slike": []
     }
   ]
 }

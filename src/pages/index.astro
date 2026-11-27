@@ -5,7 +5,7 @@ import Chalk from '../components/Chalk.astro';
 import RoastCurve from '../components/RoastCurve.astro';
 import LocationStrip from '../components/LocationStrip.astro';
 import Wordmark from '../components/Wordmark.astro';
-import images from '../generated/images.json';
+import { prva, izKategorije, slika } from '../lib/media';
 import izdvajamo from '../../data/izdvajamo.json';
 import kafe from '../../data/kafe.json';
 import shop from '../../data/shop.json';
@@ -14,24 +14,36 @@ import recenzije from '../../data/recenzije.json';
 import { u, lokacije, mapsUrl, mailto, has, cena, datum } from '../lib/site';
 
 const heroSizes = '(min-width: 1024px) 54vw, 100vw';
-const heroImg = (images as any).hero;
-const preloadImage = {
-  srcset: heroImg.widths.map((w: number) => `${u(`/img/hero-${w}.avif`)} ${w}w`).join(', '),
-  sizes: heroSizes,
-};
+const hero = prva('hero');
+const heroFmt = hero?.formati.includes('avif') ? 'avif' : 'webp';
+const preloadImage = hero
+  ? { srcset: hero.sirine.map((w) => `${u(`/img/${hero.id}-${w}.${heroFmt}`)} ${w}w`).join(', '), sizes: heroSizes, type: `image/${heroFmt}` }
+  : null;
+const przionica = prva('przionica');
+const bike = prva('bike');
 
-const meniGrid = [
-  { id: 'flatlay', cls: 'mg-a', cap: 'Cappuccino i kroasan', sizes: '(min-width: 900px) 56vw, 100vw' },
-  { id: 'latte-medved', cls: 'mg-b', cap: 'Latte art · medved', sizes: '(min-width: 900px) 40vw, 50vw' },
-  { id: 'brownie', cls: 'mg-c', cap: 'Brownie', sizes: '(min-width: 900px) 16vw, 50vw' },
-  { id: 'ledeni-latte', cls: 'mg-d', cap: 'Ledeni latte', sizes: '(min-width: 900px) 24vw, 50vw' },
-  { id: 'latte-slon', cls: 'mg-e', cap: 'Latte art · slon', sizes: '(min-width: 900px) 24vw, 50vw' },
-  { id: 'oatmeal', cls: 'mg-f', cap: 'Ovsena kaša', sizes: '(min-width: 900px) 32vw, 50vw' },
-  { id: 'mango-matcha', cls: 'mg-g', cap: 'Mango matcha', sizes: '(min-width: 900px) 16vw, 50vw' },
-  { id: 'espresso-vaga', cls: 'mg-h', cap: 'Espresso', sizes: '(min-width: 900px) 40vw, 100vw', pos: '50% 56%' },
+// Galerija „Iz našeg menija”: prvih 8 slika iz kategorije, raspored polja ide redom
+const SLOTS = [
+  { cls: 'mg-a', sizes: '(min-width: 900px) 56vw, 100vw' },
+  { cls: 'mg-b', sizes: '(min-width: 900px) 40vw, 50vw' },
+  { cls: 'mg-c', sizes: '(min-width: 900px) 16vw, 50vw' },
+  { cls: 'mg-d', sizes: '(min-width: 900px) 24vw, 50vw' },
+  { cls: 'mg-e', sizes: '(min-width: 900px) 24vw, 50vw' },
+  { cls: 'mg-f', sizes: '(min-width: 900px) 32vw, 50vw' },
+  { cls: 'mg-g', sizes: '(min-width: 900px) 16vw, 50vw' },
+  { cls: 'mg-h', sizes: '(min-width: 900px) 40vw, 100vw' },
 ];
+const galerija = izKategorije('meni-galerija').slice(0, 8);
+const punGrid = galerija.length === 8;
+const meniGrid = galerija.map((s, i) => ({
+  id: s.id,
+  cap: s.naslov,
+  cls: punGrid ? SLOTS[i].cls : '',
+  sizes: punGrid ? SLOTS[i].sizes : '(min-width: 900px) 33vw, 50vw',
+}));
 
-const teaser = shop.proizvodi.filter((p) => p.istaknuto).slice(0, 4);
+const teaser = shop.proizvodi.filter((p) => p.objavljeno && p.istaknuto).slice(0, 4);
+const glavna = (ids: string[]) => ids.find((id) => slika(id));
 const vesti = [...novosti].sort((a, b) => (a.datum < b.datum ? 1 : -1)).slice(0, 3);
 
 const bikeMail = mailto(
@@ -62,9 +74,11 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
           <a class="btn btn--ghost" href={u('/meni/')}>Pogledajte meni</a>
         </div>
       </div>
-      <div class="hero__photo">
-        <Pic id="hero" sizes={heroSizes} priority />
-      </div>
+      {hero && (
+        <div class="hero__photo">
+          <Pic id={hero.id} sizes={heroSizes} priority />
+        </div>
+      )}
     </div>
     <LocationStrip />
   </section>
@@ -80,7 +94,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
         {lokacije.map((l) => (
           <li class="loc" id={`lok-${l.id}`}>
             <div class="loc__img">
-              <Pic id={l.slika} sizes="(min-width: 768px) 32vw, 84vw" />
+              <Pic id={prva('lokacija', l.id)?.id ?? l.slika} sizes="(min-width: 768px) 32vw, 84vw" />
               <span class="stamp loc__tag">{l.oznaka}</span>
             </div>
             <div class="loc__meta mono muted">
@@ -106,9 +120,11 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
   <section class="section dark" id="przionica" aria-labelledby="pr-naslov">
     <div class="wrap">
       <div class="roast__grid">
-        <div class="roast__photo">
-          <Pic id="bar-kreda" sizes="(min-width: 1024px) 50vw, 100vw" />
-        </div>
+        {przionica && (
+          <div class="roast__photo">
+            <Pic id={przionica.id} sizes="(min-width: 1024px) 50vw, 100vw" />
+          </div>
+        )}
         <div class="roast__text">
           <h2 id="pr-naslov">Pržionica</h2>
           <p class="roast__lead">Od pažljivo odabranog zrna do savršene šoljice.</p>
@@ -129,7 +145,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
       <div class="feat">
         {izdvajamo.map((f, i) => (
           <article class="feat__item">
-            <div class="feat__img"><Pic id={f.slika} sizes={i === 0 ? '(min-width: 900px) 60vw, 100vw' : '(min-width: 900px) 34vw, 100vw'} /></div>
+            {slika(f.slika) && <div class="feat__img"><Pic id={f.slika} sizes={i === 0 ? '(min-width: 900px) 60vw, 100vw' : '(min-width: 900px) 34vw, 100vw'} /></div>}
             <p class="mono muted">{f.podnaslov}</p>
             <h3>{f.naslov}</h3>
             <p>{f.tekst}</p>
@@ -182,10 +198,10 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
         <h2 id="meni-naslov">Iz našeg menija</h2>
         <p class="lead muted">Latte art, kroasani, kaše i ledene kafe. Na svakoj lokaciji ponešto drugačije.</p>
       </div>
-      <div class="menu-grid">
+      <div class:list={['menu-grid', { 'menu-grid--prost': !punGrid }]}>
         {meniGrid.map((m) => (
           <figure class={m.cls}>
-            <Pic id={m.id} sizes={m.sizes} position={(m as any).pos} />
+            <Pic id={m.id} sizes={m.sizes} />
             <figcaption>{m.cap}</figcaption>
           </figure>
         ))}
@@ -205,19 +221,22 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
         <p class="lead muted">Šolje, majice i cegeri. Za upit nam pišite na mejl.</p>
       </div>
       <ul class="shop-teaser" role="list">
-        {teaser.map((p, i) => (
-          <li class="product">
-            <div class="product__img">
-              {p.slika
-                ? <Pic id={p.slika} sizes={i === 0 ? '(min-width: 900px) 38vw, 100vw' : '(min-width: 900px) 19vw, 50vw'} position={i === 0 ? '50% 72%' : undefined} />
-                : <div class="product__none" role="img" aria-label="Fotografija uskoro"><Wordmark title="" /></div>}
-              {p.limitirano && <span class="stamp">{p.sezona ?? 'Limitirano'}</span>}
-            </div>
-            <h3>{p.naziv}</h3>
-            <p class="product__price">{cena(p.cena) ?? 'Cena uskoro'}</p>
-            <a class="link" href={shopMail(p.naziv)}>Pošalji upit<span class="sr-only"> za {p.naziv}</span></a>
-          </li>
-        ))}
+        {teaser.map((p, i) => {
+          const img = glavna(p.slike);
+          return (
+            <li class="product">
+              <a class="product__img" href={u(`/shop/${p.id}/`)} tabindex="-1" aria-hidden="true">
+                {img
+                  ? <Pic id={img} sizes={i === 0 ? '(min-width: 900px) 38vw, 100vw' : '(min-width: 900px) 19vw, 50vw'} alt="" />
+                  : <div class="product__none"><Wordmark title="" /></div>}
+                {p.limitirano && <span class="stamp">{p.sezona || 'Limitirano'}</span>}
+              </a>
+              <h3><a class="product__name" href={u(`/shop/${p.id}/`)}>{p.naziv}</a></h3>
+              <p class="product__price">{cena(p.akcijskaCena ?? p.cena) ?? 'Cena uskoro'}</p>
+              <a class="link" href={shopMail(p.naziv)}>Pošalji upit<span class="sr-only"> za {p.naziv}</span></a>
+            </li>
+          );
+        })}
       </ul>
       <div class="menu-cta">
         <span></span>
@@ -228,7 +247,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
 
   <!-- ESPRESSO BIKE -->
   <section class="bike dark" id="espresso-bike" aria-labelledby="bike-naslov">
-    <div class="bike__photo"><Pic id="bike" sizes="100vw" position="50% 62%" /></div>
+    {bike && <div class="bike__photo"><Pic id={bike.id} sizes="100vw" /></div>}
     <div class="wrap bike__wrap">
       <div class="bike__panel">
         <Chalk kind="para" class="bike__chalk" />
@@ -252,7 +271,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
           {vesti.map((n) => {
             const inner = (
               <>
-                {n.slika && <div class="news__img"><Pic id={n.slika} sizes="(min-width: 768px) 50vw, 100vw" position={n.slika === 'shop-solja-jelka' ? '50% 78%' : undefined} /></div>}
+                {slika(n.slika) && <div class="news__img"><Pic id={n.slika} sizes="(min-width: 768px) 50vw, 100vw" /></div>}
                 <p class="mono muted"><time datetime={n.datum}>{datum(n.datum)}</time></p>
                 <h3>{n.naslov}</h3>
               </>

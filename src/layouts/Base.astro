@@ -9,7 +9,7 @@ interface Props {
   description: string;
   current?: string;
   path?: string;
-  preloadImage?: { srcset: string; sizes: string } | null;
+  preloadImage?: { srcset: string; sizes: string; type?: string } | null;
   schema?: boolean;
 }
 const { title, description, current, path = '/', preloadImage = null, schema = false } = Astro.props;
@@ -77,7 +77,7 @@ const ld = schema
     <link rel="preload" href={u('/fonts/archivo-latin.woff2')} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={u('/fonts/source-sans-3-latin.woff2')} as="font" type="font/woff2" crossorigin />
     {preloadImage && (
-      <link rel="preload" as="image" type="image/avif" imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} fetchpriority="high" />
+      <link rel="preload" as="image" type={preloadImage.type ?? 'image/avif'} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} fetchpriority="high" />
     )}
 
     <meta property="og:type" content="website" />
