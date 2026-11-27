@@ -43,7 +43,8 @@ Oba načina menjaju iste fajlove u repou. Pravilo za sve: vrednost koju još nem
 Redosled menjate u prozoru slike („Postavi kao prvu”, „Napred”, „Nazad”).
 
 ### Pristupni ključ (Stefan pravi jednom po osobi)
-1. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
+1. Otvorite (prijavljeni kao cheef30) unapred popunjen link: https://github.com/settings/personal-access-tokens/new?name=Mlin+admin&description=Admin+panel+Kafeterija+Mlin&target_name=cheef30&expires_in=365&contents=write&actions=read
+   Ručno: GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
 2. Ime: „Mlin admin Borislav”. Trajanje: 1 godina (upišite podsetnik za obnovu).
 3. Repository access: **Only select repositories** → `cheef30/kafeterija-mlin`.
 4. Permissions → Repository permissions: **Contents: Read and write**, **Actions: Read-only** (Metadata se uključi sama).
