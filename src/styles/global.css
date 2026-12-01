@@ -450,6 +450,13 @@ h3 {
 .label dl { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; }
 .label dt { color: var(--siva); }
 .label__notes { font-size: var(--fs-lead); font-weight: 600; line-height: 1.3; }
+.label { align-content: start; }
+.label__img { display: block; margin: -1.5rem -1.5rem 0; border-bottom: 1.5px solid var(--grafit); background: #fff; aspect-ratio: 1; overflow: hidden; }
+.label__img :is(picture, img) { display: block; width: 100%; height: 100%; object-fit: contain !important; }
+.label__name { color: inherit; text-decoration: none; }
+.label__name:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.label h3 { overflow-wrap: anywhere; hyphens: auto; }
+.product__za { font-weight: 400; color: var(--siva); }
 .slate {
   background: var(--grafit); color: var(--papir); padding: clamp(1.75rem, 4vw, 3rem);
   display: grid; gap: 2rem; align-items: center; max-width: 880px;
@@ -552,7 +559,7 @@ h3 {
 .foot__note { max-width: 38ch; color: var(--siva-tamno); }
 .foot__mark { color: var(--bakar); padding-block: 2.5rem 2rem; border-top: 1px solid var(--grafit-linija); }
 .foot__h { font-family: var(--f-mono); font-size: var(--fs-mono); font-weight: 500; color: var(--bakar-svetli); margin-bottom: 1.25rem; line-height: 1.5; }
-.foot__mark .wordmark { width: 100%; height: auto; }
+.foot__mark .wordmark { width: min(100%, 440px); height: auto; display: block; }
 .foot__bottom {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem;
   padding-block: 14px 16px; border-top: 1px solid var(--grafit-linija);

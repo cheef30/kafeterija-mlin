@@ -741,6 +741,285 @@
       ],
       "bg": "rgb(56 24 24)",
       "dodato": "2026-11-18"
+    },
+    {
+      "id": "kafa-brazil",
+      "naslov": "Brazil Caparao Mountains",
+      "alt": "Bela kesa kafe Brazil Caparao Mountains sa crnom etiketom",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 869,
+      "h": 811,
+      "sirine": [
+        480,
+        720
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(248 248 248)",
+      "dodato": "2026-12-01"
+    },
+    {
+      "id": "kafa-etiopija",
+      "naslov": "Ethiopia Ayla Bombe",
+      "alt": "Tirkizna kesa kafe Ethiopia Ayla Bombe sa crnom etiketom",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 869,
+      "h": 811,
+      "sirine": [
+        480,
+        720
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(248 248 248)",
+      "dodato": "2026-12-01"
+    },
+    {
+      "id": "kafa-kenija",
+      "naslov": "Kenya Kiri Kirinyaga AA",
+      "alt": "Tirkizna kesa kafe Kenya Kiri Kirinyaga AA sa crnom etiketom",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 869,
+      "h": 811,
+      "sirine": [
+        480,
+        720
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(248 248 248)",
+      "dodato": "2026-12-01"
+    },
+    {
+      "id": "kafa-kolumbija",
+      "naslov": "Colombia Villa Betulia Pink Bourbon",
+      "alt": "Roze kesa kafe Colombia Villa Betulia Pink Bourbon sa crnom etiketom",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 869,
+      "h": 811,
+      "sirine": [
+        480,
+        720
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(248 248 248)",
+      "dodato": "2026-12-01"
+    },
+    {
+      "id": "kafa-kostarika",
+      "naslov": "Costa Rica Corazon de Jesus",
+      "alt": "Roze kesa kafe Costa Rica Corazon de Jesus sa crnom etiketom",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 869,
+      "h": 811,
+      "sirine": [
+        480,
+        720
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(24 24 24)",
+      "dodato": "2026-12-01"
+    },
+    {
+      "id": "kafa-house-blend",
+      "naslov": "House Blend",
+      "alt": "Kraft kesa kafe House Blend od 1 kg sa tirkiznom etiketom i logom МЛИН",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 645,
+      "h": 1024,
+      "sirine": [
+        480,
+        640
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(248 248 248)",
+      "dodato": "2026-12-01"
+    },
+    {
+      "id": "kafa-standard-blend",
+      "naslov": "Standard Blend",
+      "alt": "Kraft kesa kafe Standard Blend od 1 kg sa krem etiketom i logom МЛИН",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 645,
+      "h": 1024,
+      "sirine": [
+        480,
+        640
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(248 248 248)",
+      "dodato": "2026-12-01"
+    },
+    {
+      "id": "shop-lonce-crveno",
+      "naslov": "Keramičko lonče, crveno",
+      "alt": "Ruka drži crveno keramičko lonče sa likom Deda Mraza ispred okićene jelke",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 1086,
+      "h": 1448,
+      "sirine": [
+        480,
+        720,
+        1080
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(40 56 8)",
+      "dodato": "2026-12-01"
+    },
+    {
+      "id": "shop-novogodisnje-stack",
+      "naslov": "Novogodišnje šolje na šanku",
+      "alt": "Tri stuba novogodišnjih šolja na šanku: crne sa Sneškom, bele sa autom i jelkom, crvene sa Deda Mrazom",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 1086,
+      "h": 1448,
+      "sirine": [
+        480,
+        720,
+        1080
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(216 168 136)",
+      "dodato": "2026-12-01"
+    },
+    {
+      "id": "shop-solja-auto",
+      "naslov": "Šolja sa autom i jelkom",
+      "alt": "Ruka drži belu šolju sa crvenim autom koji nosi jelku, u pozadini enterijer Mlina",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 1086,
+      "h": 1448,
+      "sirine": [
+        480,
+        720,
+        1080
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(8 8 8)",
+      "dodato": "2026-12-01"
+    },
+    {
+      "id": "shop-solja-snesko",
+      "naslov": "Šolja sa Sneškom",
+      "alt": "Ruka drži crnu šolju sa Sneškom Belićem u roze šalu",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 1086,
+      "h": 1448,
+      "sirine": [
+        480,
+        720,
+        1080
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(8 8 8)",
+      "dodato": "2026-12-01"
+    },
+    {
+      "id": "shop-solja-deda-mraz",
+      "naslov": "Šolja sa Deda Mrazom",
+      "alt": "Crvena šolja sa Deda Mrazom na tacni, cappuccino sa srcem od mleka",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 1188,
+      "h": 1324,
+      "sirine": [
+        480,
+        720,
+        1080
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(40 40 40)",
+      "dodato": "2026-12-01"
+    },
+    {
+      "id": "shop-solja-bicikl-bela",
+      "naslov": "Bela šolja sa biciklom",
+      "alt": "Ruka drži belu šolju sa skiciranim biciklom i korpom МЛИН punom cveća",
+      "kategorija": "proizvod",
+      "lokacija": "",
+      "fokus": "50% 50%",
+      "w": 1086,
+      "h": 1448,
+      "sirine": [
+        480,
+        720,
+        1080
+      ],
+      "formati": [
+        "avif",
+        "webp",
+        "jpg"
+      ],
+      "bg": "rgb(232 216 200)",
+      "dodato": "2026-12-01"
     }
   ]
 }

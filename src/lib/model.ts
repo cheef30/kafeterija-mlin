@@ -91,6 +91,8 @@ export interface Proizvod {
   kategorija: string;
   /** broj u dinarima ili "TODO"/null = Cena uskoro */
   cena: number | string | null;
+  /** Na šta se cena odnosi, npr. "250 g" ili "šolja sa tacnom". Prazno = ne prikazuje se. */
+  cenaZa: string;
   akcijskaCena: number | null;
   velicine: string[];
   boje: string[];

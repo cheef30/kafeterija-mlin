@@ -1,6 +1,10 @@
 {
-  "_napomena": "Proizvodi u Shop-u. Uređuje se kroz admin panel (/admin/). cena: broj u dinarima ili null (Cena uskoro). slike: ID-jevi iz data/slike.json, prva je glavna.",
+  "_napomena": "Proizvodi u Shop-u. Uređuje se kroz admin panel (/admin/). cena: broj u dinarima ili null (Cena uskoro). cenaZa: na šta se cena odnosi (npr. 250 g). slike: ID-jevi iz data/slike.json, prva je glavna.",
   "kategorije": [
+    {
+      "id": "kafa",
+      "naziv": "Kafa"
+    },
     {
       "id": "solje",
       "naziv": "Šolje"
@@ -16,13 +20,365 @@
   ],
   "proizvodi": [
     {
+      "id": "brazil-caparao-mountains",
+      "sku": "",
+      "naziv": "Brazil Caparao Mountains",
+      "opis": "Single origin. Ukusne note: čokolada, karamela i smeđi šećer.",
+      "opisDugi": "",
+      "kategorija": "kafa",
+      "cena": 1900,
+      "cenaZa": "250 g",
+      "akcijskaCena": null,
+      "velicine": [
+        "250 g"
+      ],
+      "boje": [],
+      "detalji": [
+        {
+          "naziv": "Nadmorska visina",
+          "vrednost": "1.300 m"
+        },
+        {
+          "naziv": "Obrada",
+          "vrednost": "Prirodna (Natural)"
+        },
+        {
+          "naziv": "Sorta",
+          "vrednost": "Catuai 44"
+        },
+        {
+          "naziv": "Ukusne note",
+          "vrednost": "Čokolada, karamela i smeđi šećer"
+        }
+      ],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": false,
+      "sezona": "",
+      "istaknuto": false,
+      "objavljeno": true,
+      "slike": [
+        "kafa-brazil"
+      ]
+    },
+    {
+      "id": "ethiopia-ayla-bombe",
+      "sku": "",
+      "naziv": "Ethiopia Ayla Bombe",
+      "opis": "Single origin. Ukusne note: vanila, malina, slatka kajsija i hibiskus.",
+      "opisDugi": "",
+      "kategorija": "kafa",
+      "cena": 2400,
+      "cenaZa": "",
+      "akcijskaCena": null,
+      "velicine": [],
+      "boje": [],
+      "detalji": [
+        {
+          "naziv": "Farma",
+          "vrednost": "Sidamo Ayla WS"
+        },
+        {
+          "naziv": "Obrada",
+          "vrednost": "Prirodna (Natural)"
+        },
+        {
+          "naziv": "Nadmorska visina",
+          "vrednost": "1.950 m"
+        },
+        {
+          "naziv": "Sorta",
+          "vrednost": "JARC 74110, JARC 74158"
+        },
+        {
+          "naziv": "Ukusne note",
+          "vrednost": "Vanila, malina, slatka kajsija i hibiskus"
+        }
+      ],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": false,
+      "sezona": "",
+      "istaknuto": false,
+      "objavljeno": true,
+      "slike": [
+        "kafa-etiopija"
+      ]
+    },
+    {
+      "id": "kenya-kiri-kirinyaga-aa",
+      "sku": "",
+      "naziv": "Kenya Kiri Kirinyaga AA",
+      "opis": "Single origin. Ukusne note: citrusi, bobičasto voće, izražena svežina i vinske note.",
+      "opisDugi": "",
+      "kategorija": "kafa",
+      "cena": 2400,
+      "cenaZa": "250 g",
+      "akcijskaCena": null,
+      "velicine": [
+        "250 g"
+      ],
+      "boje": [],
+      "detalji": [
+        {
+          "naziv": "Farma",
+          "vrednost": "Kiri Factory"
+        },
+        {
+          "naziv": "Obrada",
+          "vrednost": "Prana (Washed)"
+        },
+        {
+          "naziv": "Nadmorska visina",
+          "vrednost": "1.800 m"
+        },
+        {
+          "naziv": "Sorta",
+          "vrednost": "SL28, SL34"
+        },
+        {
+          "naziv": "Ukusne note",
+          "vrednost": "Citrusi, bobičasto voće, izražena svežina i vinske note"
+        }
+      ],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": false,
+      "sezona": "",
+      "istaknuto": false,
+      "objavljeno": true,
+      "slike": [
+        "kafa-kenija"
+      ]
+    },
+    {
+      "id": "colombia-villa-betulia-pink-bourbon",
+      "sku": "",
+      "naziv": "Colombia Villa Betulia Pink Bourbon",
+      "opis": "Single origin. Ukusne note: breskva, bela čokolada, korica pomorandže, sočan voćni ukus.",
+      "opisDugi": "",
+      "kategorija": "kafa",
+      "cena": 2400,
+      "cenaZa": "",
+      "akcijskaCena": null,
+      "velicine": [],
+      "boje": [],
+      "detalji": [
+        {
+          "naziv": "Farma",
+          "vrednost": "Villa Betulia, Luis Anibal Calderon"
+        },
+        {
+          "naziv": "Nadmorska visina",
+          "vrednost": "1.600 m"
+        },
+        {
+          "naziv": "Obrada",
+          "vrednost": "Natural, Bag Fermentation"
+        },
+        {
+          "naziv": "Sorta",
+          "vrednost": "Pink Bourbon"
+        },
+        {
+          "naziv": "Ukusne note",
+          "vrednost": "Breskva, bela čokolada, korica pomorandže, sočan voćni ukus"
+        }
+      ],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": false,
+      "sezona": "",
+      "istaknuto": false,
+      "objavljeno": true,
+      "slike": [
+        "kafa-kolumbija"
+      ]
+    },
+    {
+      "id": "costa-rica-corazon-de-jesus",
+      "sku": "",
+      "naziv": "Costa Rica Corazon de Jesus",
+      "opis": "Single origin. Ukusne note: trešnja, šljiva i visokokvalitetna tamna čokolada.",
+      "opisDugi": "",
+      "kategorija": "kafa",
+      "cena": 2400,
+      "cenaZa": "",
+      "akcijskaCena": null,
+      "velicine": [],
+      "boje": [],
+      "detalji": [
+        {
+          "naziv": "Farma",
+          "vrednost": "Finca El Salitre"
+        },
+        {
+          "naziv": "Sorta",
+          "vrednost": "Catuai"
+        },
+        {
+          "naziv": "Obrada",
+          "vrednost": "Prirodna (Natural)"
+        },
+        {
+          "naziv": "Nadmorska visina",
+          "vrednost": "1.300 m"
+        },
+        {
+          "naziv": "Proizvođač",
+          "vrednost": "Džoni Alvarado Abarca i porodica"
+        },
+        {
+          "naziv": "Podregion",
+          "vrednost": "Chirripo"
+        },
+        {
+          "naziv": "Region",
+          "vrednost": "Brunca"
+        },
+        {
+          "naziv": "Ukusne note",
+          "vrednost": "Trešnja, šljiva i visokokvalitetna tamna čokolada"
+        }
+      ],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": false,
+      "sezona": "",
+      "istaknuto": false,
+      "objavljeno": true,
+      "slike": [
+        "kafa-kostarika"
+      ]
+    },
+    {
+      "id": "house-blend",
+      "sku": "",
+      "naziv": "House Blend",
+      "opis": "Balans slatkoće, blage kiselosti i punoće ukusa. Za espresso i kafu sa mlekom.",
+      "opisDugi": "Pažljivo odabrana mešavina kafe koju karakteriše idealan balans između slatkoće, blage kiselosti i punoće ukusa. Visok procenat arabike pruža aromatičnost i prefinjenost, dok robusta doprinosi kremastoj teksturi i postojanoj kremi. Savršena ravnoteža za svakodnevno uživanje u kvalitetnoj kafi, bilo da je pijete kao espresso ili u kombinaciji sa mlekom.",
+      "kategorija": "kafa",
+      "cena": 440,
+      "cenaZa": "100 g",
+      "akcijskaCena": null,
+      "velicine": [
+        "100 g",
+        "1 kg"
+      ],
+      "boje": [],
+      "detalji": [
+        {
+          "naziv": "Sastav",
+          "vrednost": "80% Arabica, 20% Robusta"
+        },
+        {
+          "naziv": "Pakovanje 1 kg",
+          "vrednost": "4.400 RSD"
+        }
+      ],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": false,
+      "sezona": "",
+      "istaknuto": false,
+      "objavljeno": true,
+      "slike": [
+        "kafa-house-blend"
+      ]
+    },
+    {
+      "id": "standard-blend",
+      "sku": "",
+      "naziv": "Standard Blend",
+      "opis": "Intenzivan, snažan i punog tela. Za ljubitelje tradicionalnog, snažnijeg espressa.",
+      "opisDugi": "Mešavina izraženog karaktera, bogatog ukusa i guste, postojane kreme. Jednak odnos arabike i robuste pruža spoj aromatičnosti, intenziteta i punoće. Namenjena ljubiteljima tradicionalnog, snažnijeg espressa sa izraženijom gorčinom, blagom kiselošću i dugotrajnim ukusom koji ostaje nakon ispijanja.",
+      "kategorija": "kafa",
+      "cena": 420,
+      "cenaZa": "100 g",
+      "akcijskaCena": null,
+      "velicine": [
+        "100 g",
+        "1 kg"
+      ],
+      "boje": [],
+      "detalji": [
+        {
+          "naziv": "Sastav",
+          "vrednost": "50% Arabica, 50% Robusta"
+        },
+        {
+          "naziv": "Poreklo arabike",
+          "vrednost": "Brazil, Kolumbija i Peru"
+        },
+        {
+          "naziv": "Poreklo robuste",
+          "vrednost": "Uganda i Indija"
+        },
+        {
+          "naziv": "Karakter",
+          "vrednost": "Intenzivan, snažan i punog tela"
+        },
+        {
+          "naziv": "Pakovanje 1 kg",
+          "vrednost": "4.200 RSD"
+        }
+      ],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": false,
+      "sezona": "",
+      "istaknuto": false,
+      "objavljeno": true,
+      "slike": [
+        "kafa-standard-blend"
+      ]
+    },
+    {
       "id": "novogodisnja-kolekcija",
       "sku": "",
       "naziv": "Novogodišnja kolekcija šolja",
-      "opis": "Praznične šolje sa ilustracijama. Sezonska serija.",
+      "opis": "Praznične šolje sa tacnom: Sneško Belić, auto sa jelkom i Deda Mraz.",
       "opisDugi": "",
       "kategorija": "solje",
-      "cena": null,
+      "cena": 1800,
+      "cenaZa": "šolja sa tacnom",
+      "akcijskaCena": null,
+      "velicine": [],
+      "boje": [],
+      "detalji": [
+        {
+          "naziv": "Dezeni",
+          "vrednost": "Sneško Belić, auto sa jelkom, Deda Mraz"
+        },
+        {
+          "naziv": "U kompletu",
+          "vrednost": "šolja sa tacnom"
+        }
+      ],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": true,
+      "sezona": "Novogodišnja kolekcija",
+      "istaknuto": true,
+      "objavljeno": true,
+      "slike": [
+        "shop-novogodisnje-stack",
+        "shop-solja-deda-mraz",
+        "shop-solja-snesko",
+        "shop-solja-auto",
+        "shop-solja-jelka",
+        "shop-novogodisnje"
+      ]
+    },
+    {
+      "id": "lonce-crveno",
+      "sku": "",
+      "naziv": "Keramičko lonče, crveno",
+      "opis": "Crveno keramičko lonče sa likom Deda Mraza.",
+      "opisDugi": "",
+      "kategorija": "solje",
+      "cena": 800,
+      "cenaZa": "",
       "akcijskaCena": null,
       "velicine": [],
       "boje": [],
@@ -34,7 +390,7 @@
       "istaknuto": true,
       "objavljeno": true,
       "slike": [
-        "shop-novogodisnje"
+        "shop-lonce-crveno"
       ]
     },
     {
@@ -45,6 +401,7 @@
       "opisDugi": "",
       "kategorija": "solje",
       "cena": null,
+      "cenaZa": "",
       "akcijskaCena": null,
       "velicine": [],
       "boje": [
@@ -73,6 +430,7 @@
       "opisDugi": "",
       "kategorija": "solje",
       "cena": null,
+      "cenaZa": "",
       "akcijskaCena": null,
       "velicine": [],
       "boje": [
@@ -97,6 +455,7 @@
       "opisDugi": "",
       "kategorija": "solje",
       "cena": null,
+      "cenaZa": "",
       "akcijskaCena": null,
       "velicine": [],
       "boje": [
@@ -114,13 +473,39 @@
       ]
     },
     {
+      "id": "solja-bicikl-bela",
+      "sku": "",
+      "naziv": "Bela šolja sa biciklom",
+      "opis": "Bela šolja sa skiciranim biciklom i korpom МЛИН punom cveća.",
+      "opisDugi": "",
+      "kategorija": "solje",
+      "cena": 1200,
+      "cenaZa": "",
+      "akcijskaCena": null,
+      "velicine": [],
+      "boje": [
+        "bela"
+      ],
+      "detalji": [],
+      "dostupnost": "",
+      "zaliha": null,
+      "limitirano": false,
+      "sezona": "",
+      "istaknuto": true,
+      "objavljeno": true,
+      "slike": [
+        "shop-solja-bicikl-bela"
+      ]
+    },
+    {
       "id": "majica-tirkiz",
       "sku": "",
       "naziv": "Majica МЛИН",
       "opis": "Pamučna majica sa logom.",
       "opisDugi": "",
       "kategorija": "majice",
-      "cena": null,
+      "cena": 1200,
+      "cenaZa": "",
       "akcijskaCena": null,
       "velicine": [],
       "boje": [
@@ -131,7 +516,7 @@
       "zaliha": null,
       "limitirano": false,
       "sezona": "",
-      "istaknuto": true,
+      "istaknuto": false,
       "objavljeno": true,
       "slike": [
         "shop-majica-tirkiz"
@@ -144,7 +529,8 @@
       "opis": "Pamučna majica sa logom.",
       "opisDugi": "",
       "kategorija": "majice",
-      "cena": null,
+      "cena": 1200,
+      "cenaZa": "",
       "akcijskaCena": null,
       "velicine": [],
       "boje": [
@@ -168,7 +554,8 @@
       "opis": "Platneni ceger sa logom. Fotografija stiže uskoro.",
       "opisDugi": "",
       "kategorija": "cegeri",
-      "cena": null,
+      "cena": 800,
+      "cenaZa": "",
       "akcijskaCena": null,
       "velicine": [],
       "boje": [],
@@ -177,7 +564,7 @@
       "zaliha": null,
       "limitirano": false,
       "sezona": "",
-      "istaknuto": true,
+      "istaknuto": false,
       "objavljeno": true,
       "slike": []
     }

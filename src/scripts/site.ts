@@ -4,14 +4,14 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 1. Ručica mlina se okreće na skrol.
    Krak se okreće oko osovine kao na pravom ručnom mlinu: gledano spreda, skraćuje se (cos). */
 const cranks = Array.from(document.querySelectorAll<SVGGElement>('.mlin-crank'));
-const PIVOT = 177;
+const PIVOT_OF = (g: SVGGElement) => Number(g.dataset.pivot ?? 0);
 if (cranks.length && !reduce) {
   let ticking = false;
   const turn = () => {
     const theta = window.scrollY / 240;
     const c = Math.cos(theta);
     const sx = Math.abs(c) < 0.04 ? 0.04 * Math.sign(c || 1) : c;
-    for (const g of cranks) g.setAttribute('transform', `translate(${PIVOT} 0) scale(${sx.toFixed(3)} 1) translate(${-PIVOT} 0)`);
+    for (const g of cranks) { const p = PIVOT_OF(g); g.setAttribute('transform', `translate(${p} 0) scale(${sx.toFixed(3)} 1) translate(${-p} 0)`); }
     ticking = false;
   };
   window.addEventListener('scroll', () => {

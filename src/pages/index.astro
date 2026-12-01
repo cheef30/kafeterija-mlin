@@ -7,7 +7,6 @@ import LocationStrip from '../components/LocationStrip.astro';
 import Wordmark from '../components/Wordmark.astro';
 import { prva, izKategorije, slika } from '../lib/media';
 import izdvajamo from '../../data/izdvajamo.json';
-import kafe from '../../data/kafe.json';
 import shop from '../../data/shop.json';
 import novosti from '../../data/novosti.json';
 import recenzije from '../../data/recenzije.json';
@@ -43,6 +42,10 @@ const meniGrid = galerija.map((s, i) => ({
 }));
 
 const teaser = shop.proizvodi.filter((p) => p.objavljeno && p.istaknuto).slice(0, 4);
+// Coffee shop: kafe iz Shop-a (kategorija „kafa”), uređuju se u adminu
+const kafe = shop.proizvodi.filter((p) => p.objavljeno && p.kategorija === 'kafa');
+const det = (p: any, n: string) => p.detalji.find((d: any) => d.naziv === n)?.vrednost ?? '';
+const SKRIVENO = ['Ukusne note', 'Pakovanje 1 kg', 'Farma', 'Proizvođač', 'Podregion', 'Region'];
 const glavna = (ids: string[]) => ids.find((id) => slika(id));
 const vesti = [...novosti].sort((a, b) => (a.datum < b.datum ? 1 : -1)).slice(0, 3);
 
@@ -160,24 +163,27 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
   <section class="section kraft" id="kafe" aria-labelledby="kafe-naslov">
     <div class="wrap">
       <div class="sec-head sec-head--split">
-        <h2 id="kafe-naslov">Single origin</h2>
-        <p class="lead muted">Kafe jednog porekla, sa etiketom kakvu bi imala kesa.</p>
+        <h2 id="kafe-naslov">Coffee shop</h2>
+        <p class="lead muted">Single origin kafe i naši blendovi, za kuću. Preuzimanje na jednoj od tri lokacije.</p>
       </div>
       {kafe.length > 0 ? (
         <ul class="beans" role="list">
-          {(kafe as any[]).map((k, i) => (
-            <li class="label">
-              <div class="label__top mono"><span>{`LOT ${String(i + 1).padStart(2, '0')}`}</span><span>Mlin · Beograd</span></div>
-              <h3>{k.naziv ?? k.zemlja}</h3>
-              <dl class="mono">
-                <dt>Zemlja</dt><dd>{k.zemlja}</dd>
-                {has(k.region) && <><dt>Region</dt><dd>{k.region}</dd></>}
-                {has(k.obrada) && <><dt>Obrada</dt><dd>{k.obrada}</dd></>}
-              </dl>
-              {k.note?.length > 0 && <p class="label__notes">{k.note.join(' · ')}</p>}
-              {k.dostupnoNa?.length > 0 && <p class="mono muted">Dostupno: {k.dostupnoNa.join(' · ')}</p>}
-            </li>
-          ))}
+          {kafe.map((k) => {
+            const img = glavna(k.slike);
+            const note = det(k, 'Ukusne note') || det(k, 'Karakter');
+            return (
+              <li class="label">
+                {img && <a class="label__img" href={u(`/shop/${k.id}/`)} tabindex="-1" aria-hidden="true"><Pic id={img} sizes="(min-width: 1200px) 22vw, (min-width: 700px) 40vw, 90vw" alt="" /></a>}
+                <div class="label__top mono"><span>{k.naziv.includes('Blend') ? 'Blend' : 'Single origin'}</span><span>{cena(k.cena) ? `${cena(k.cena)}${k.cenaZa ? ` / ${k.cenaZa}` : ''}` : 'Cena uskoro'}</span></div>
+                <h3><a class="label__name" href={u(`/shop/${k.id}/`)}>{k.naziv}</a></h3>
+                <dl class="mono">
+                  {k.detalji.filter((d) => !SKRIVENO.includes(d.naziv) && d.naziv !== 'Karakter').slice(0, 4).map((d) => <><dt>{d.naziv}</dt><dd>{d.vrednost}</dd></>)}
+                </dl>
+                {note && <p class="label__notes">{note}</p>}
+                <a class="link" href={u(`/shop/${k.id}/`)}>Detalji i upit<span class="sr-only"> za {k.naziv}</span></a>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <div class="slate">
@@ -218,7 +224,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
     <div class="wrap">
       <div class="sec-head sec-head--split">
         <h2 id="shop-naslov">Mlin Shop</h2>
-        <p class="lead muted">Šolje, majice i cegeri. Za upit nam pišite na mejl.</p>
+        <p class="lead muted">Kafa, šolje, majice i cegeri. Za upit nam pišite na mejl.</p>
       </div>
       <ul class="shop-teaser" role="list">
         {teaser.map((p, i) => {
@@ -232,7 +238,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
                 {p.limitirano && <span class="stamp">{p.sezona || 'Limitirano'}</span>}
               </a>
               <h3><a class="product__name" href={u(`/shop/${p.id}/`)}>{p.naziv}</a></h3>
-              <p class="product__price">{cena(p.akcijskaCena ?? p.cena) ?? 'Cena uskoro'}</p>
+              <p class="product__price">{cena(p.akcijskaCena ?? p.cena) ?? 'Cena uskoro'}{cena(p.cena) && p.cenaZa && <span class="product__za"> / {p.cenaZa}</span>}</p>
               <a class="link" href={shopMail(p.naziv)}>Pošalji upit<span class="sr-only"> za {p.naziv}</span></a>
             </li>
           );

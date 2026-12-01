@@ -6,7 +6,7 @@ import { Btn, Card, Chips, Confirm, Empty, Field, Input, PageHead, Select, TextA
 import { navigate } from './router';
 
 const NOVI: Proizvod = {
-  id: '', sku: '', naziv: '', opis: '', opisDugi: '', kategorija: '', cena: null, akcijskaCena: null,
+  id: '', sku: '', naziv: '', opis: '', opisDugi: '', kategorija: '', cena: null, cenaZa: '', akcijskaCena: null,
   velicine: [], boje: [], detalji: [], dostupnost: '', zaliha: null,
   limitirano: false, sezona: '', istaknuto: false, objavljeno: true, slike: [],
 };
@@ -232,11 +232,15 @@ export function ProizvodForma({ id }: { id: string | null }) {
             <Field label="Cena (RSD)" error={greske.cena} hint="Prazno = na sajtu piše „Cena uskoro”.">
               {(fid) => <Input id={fid} inputMode="numeric" value={p.cena ?? ''} onValue={(v) => set({ cena: broj(v) })} placeholder="npr. 1200" />}
             </Field>
+            <Field label="Cena važi za" hint="Opciono, npr. 250 g, 100 g ili šolja sa tacnom. Na sajtu: 1.900 RSD / 250 g.">
+              {(fid) => <Input id={fid} value={p.cenaZa ?? ''} onValue={(v) => set({ cenaZa: v })} placeholder="npr. 250 g" maxLength={30} />}
+            </Field>
             <Field label="Akcijska cena (RSD)" error={greske.akcijskaCena} hint="Opciono. Stara cena se prikazuje precrtana.">
               {(fid) => <Input id={fid} inputMode="numeric" value={p.akcijskaCena ?? ''} onValue={(v) => set({ akcijskaCena: broj(v) })} />}
             </Field>
             <p class="a-preview-price">
               Na sajtu: {p.akcijskaCena != null && typeof p.cena === 'number' ? <><s>{dinari(p.cena)}</s> <strong>{dinari(p.akcijskaCena)}</strong></> : <strong>{dinari(p.cena) || 'Cena uskoro'}</strong>}
+              {p.cenaZa && typeof p.cena === 'number' && <> / {p.cenaZa}</>}
             </p>
           </Card>
 

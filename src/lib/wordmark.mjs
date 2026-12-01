@@ -1,95 +1,103 @@
-// Rekonstrukcija wordmarka МЛИН po fasadi na Voždovcu, majicama i šoljama.
-// Okvir je kutija ručnog mlina, ručica izlazi iz gornje ivice, ispod stoji „кафетерија”.
+// Logo МЛИН, iscrtan po originalu sa šolja i kesa kafe (štampa klijenta).
+// Okvir je kutija ručnog mlina sa zaobljenim uglovima. Ručica izlazi iz sredine gornje ivice,
+// ide udesno pa gore i završava se kratkom drškom. Ispod okvira stoji „КАФЕТЕРИЈА” masnim verzalom.
 // Koordinate: visina slova 100 jedinica, slova počinju na x = 0.
 
 const LETTERS = [
-  // М
-  'M0 100V0h19l29 56L77 0h19v100H79V36L54 82H42L17 36v64z',
-  // Л
-  'M109 100L139 0h50v100h-17V17h-20l-25 83z',
+  // М: spoljne noge uspravne, srednji „V” se spušta do oko 3/4 visine
+  'M0 100V0h22l25 50 25-50h22v100H75V36L54 78H40L19 36v64z',
+  // Л: leva noga koso, desna uspravno
+  'M118 100L151 0h49v100h-19V18h-16l-27 82z',
   // И
-  'M202 0h17v64L263 0h19v100h-17V36l-44 64h-19z',
+  'M224 0h19v62L294 0h20v100h-19V38L244 100h-20z',
   // Н
-  'M295 0h17v42h46V0h17v100h-17V59h-46v41h-17z',
+  'M338 0h19v41h42V0h19v100h-19V58h-42v42h-19z',
 ];
+const LETTERS_W = 418;
 
-// Okvir (kutija mlina)
-const FRAME = { x: -30, y: -30, w: 435, h: 160, stroke: 10 };
-// Osovina ručice i krak
-const PIVOT_X = 177;
-const ARM_Y = -62;
-const ARM_END = 316;
-const KNOB_TOP = -90;
+// Okvir (kutija mlina): odnos širine i visine kao na originalu
+const STROKE = 10;
+const FRAME = { x: -45, y: -43, w: 508, h: 186, r: 14 };
+// Ručica: osovina na sredini okvira, krak do 83 % širine, drška na vrhu
+const PIVOT_X = FRAME.x + FRAME.w * 0.5;
+const ARM_Y = FRAME.y - 46;
+const ARM_END = FRAME.x + FRAME.w * 0.83;
+const KNOB_Y = ARM_Y - 30;
 
-// „кафетерија”: monolinijska slova, visina 22, debljina 4.6
+// „КАФЕТЕРИЈА”: verzal, visina 22 (pre skaliranja), debela linija
 const TAG_GLYPHS = {
-  к: { w: 15, d: 'M1.5 0V22M1.5 12L14 0M5.5 8.5L14.5 22' },
-  а: { w: 17, d: 'M0.5 22L8.5 0L16.5 22M3.6 14H13.4' },
-  ф: { w: 19, d: 'M9.5 0V22M9.5 4.5C-1.5 4.5 -1.5 17.5 9.5 17.5C20.5 17.5 20.5 4.5 9.5 4.5' },
-  е: { w: 13, d: 'M13 0H1.5V22H13M1.5 11H11.5' },
-  т: { w: 15, d: 'M0 0H15M7.5 0V22' },
-  р: { w: 14, d: 'M1.5 22V0H8C15.5 0 15.5 12.5 8 12.5H1.5' },
-  и: { w: 15, d: 'M1.5 0V22L13.5 0V22' },
-  ј: { w: 12, d: 'M10.5 0V15C10.5 23 1 23 0.5 16.5' },
+  К: { w: 15, d: 'M2 0V22M2 12L14 0M6 8.5L15 22' },
+  А: { w: 17, d: 'M0.5 22L8.5 0L16.5 22M3.8 13.5H13.2' },
+  Ф: { w: 20, d: 'M10 0V22M10 4.5C-1.5 4.5 -1.5 17.5 10 17.5C21.5 17.5 21.5 4.5 10 4.5' },
+  Е: { w: 13, d: 'M13 0H2V22H13M2 11H11.5' },
+  Т: { w: 15, d: 'M0 0H15M7.5 0V22' },
+  Р: { w: 14, d: 'M2 22V0H8C15.5 0 15.5 12.5 8 12.5H2' },
+  И: { w: 15, d: 'M2 0V22L13 0V22' },
+  Ј: { w: 12, d: 'M10 0V15C10 23 1 23 0.5 16.5' },
 };
+const TAG = 'КАФЕТЕРИЈА';
+const TAG_SCALE = 1.2;
+const TAG_W = FRAME.w * 0.72;
+const TAG_Y = FRAME.y + FRAME.h + STROKE / 2 + 22;
+const TAG_H = 22 * TAG_SCALE;
 
-function tagline(x0, x1, y) {
-  const word = 'кафетерија';
-  const glyphs = [...word].map((c) => TAG_GLYPHS[c]);
-  const total = glyphs.reduce((s, g) => s + g.w, 0);
-  const gap = (x1 - x0 - total) / (glyphs.length - 1);
-  let x = x0;
+function tagline() {
+  const glyphs = [...TAG].map((c) => TAG_GLYPHS[c]);
+  const total = glyphs.reduce((s, g) => s + g.w * TAG_SCALE, 0);
+  const gap = (TAG_W - total) / (glyphs.length - 1);
+  let x = LETTERS_W / 2 - TAG_W / 2;
   return glyphs
     .map((g) => {
-      const p = `<path transform="translate(${x.toFixed(2)} ${y})" d="${g.d}"/>`;
-      x += g.w + gap;
+      const p = `<path transform="translate(${x.toFixed(2)} ${TAG_Y}) scale(${TAG_SCALE})" d="${g.d}"/>`;
+      x += g.w * TAG_SCALE + gap;
       return p;
     })
     .join('');
 }
 
+const letters = (color) =>
+  `<g fill="${color}" stroke="${color}" stroke-width="1.2" stroke-linejoin="round">${LETTERS.map((d) => `<path d="${d}"/>`).join('')}</g>`;
+const tag = (color) =>
+  `<g fill="none" stroke="${color}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">${tagline()}</g>`;
+
 /**
  * @param {object} o
  * @param {string} [o.color] boja (podrazumevano currentColor)
- * @param {boolean} [o.tagline] da li ide „кафетерија” ispod
+ * @param {boolean} [o.tagline] da li ide „КАФЕТЕРИЈА” ispod
  * @param {string} [o.title] pristupačni naziv
  * @param {string} [o.className]
  * @param {boolean} [o.crank] da li ručica dobija klase za animaciju
+ * @param {boolean} [o.frame] false = samo slova (bez okvira i ručice)
  */
 export function wordmarkSVG({ color = 'currentColor', tagline: withTag = true, title = 'Kafeterija Mlin', className = '', crank = false, frame = true } = {}) {
   const aria = title ? `role="img" aria-label="${title}"` : 'aria-hidden="true" focusable="false"';
+  const head = (vb) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="${className}" ${aria} fill="none">` + (title ? `<title>${title}</title>` : '');
+  const pad = 12;
+
   if (!frame) {
-    // Samo slova preko cele širine (futer), „кафетерија” ispod
-    return (
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 375 ${withTag ? 158 : 108}" class="${className}" ${aria}>` +
-      (title ? `<title>${title}</title>` : '') +
-      `<g fill="${color}">${LETTERS.map((d) => `<path d="${d}"/>`).join('')}</g>` +
-      (withTag ? `<g fill="none" stroke="${color}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${tagline(2, 373, 126)}</g>` : '') +
-      `</svg>`
-    );
+    const maxY = withTag ? TAG_Y + TAG_H + pad : 100 + pad;
+    return head(`${-pad} ${-pad} ${LETTERS_W + 2 * pad} ${maxY + pad}`) + letters(color) + (withTag ? tag(color) : '') + `</svg>`;
   }
-  const pad = 14;
-  const minX = FRAME.x - FRAME.stroke / 2 - pad - (crank ? 0 : 0);
-  const minY = KNOB_TOP - 8 - pad;
-  const maxX = FRAME.x + FRAME.w + FRAME.stroke / 2 + pad;
-  const maxY = withTag ? 196 + pad : FRAME.y + FRAME.h + FRAME.stroke / 2 + pad;
-  const vb = `${minX} ${minY} ${maxX - minX} ${maxY - minY}`;
-  const arm = `<g class="${crank ? 'mlin-crank' : ''}" style="transform-origin:${PIVOT_X}px ${ARM_Y}px">` +
-    `<path d="M${PIVOT_X} ${ARM_Y}H${ARM_END}V${KNOB_TOP}"/>` +
-    `<path class="${crank ? 'mlin-knob' : ''}" d="M${ARM_END - 18} ${KNOB_TOP}H${ARM_END + 18}" stroke-width="12"/>` +
+
+  const minX = FRAME.x - STROKE / 2 - pad;
+  const minY = KNOB_Y - 8 - pad;
+  const maxX = FRAME.x + FRAME.w + STROKE / 2 + pad;
+  const maxY = withTag ? TAG_Y + TAG_H + 3 + pad : FRAME.y + FRAME.h + STROKE / 2 + pad;
+  const arm =
+    `<g class="${crank ? 'mlin-crank' : ''}" data-pivot="${PIVOT_X}">` +
+    `<path d="M${PIVOT_X} ${ARM_Y}H${ARM_END}V${KNOB_Y}"/>` +
+    `<path class="${crank ? 'mlin-knob' : ''}" d="M${ARM_END - 19} ${KNOB_Y}H${ARM_END + 19}" stroke-width="15"/>` +
     `</g>`;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="${className}" ${aria} fill="none">` +
-    (title ? `<title>${title}</title>` : '') +
-    `<g fill="${color}">${LETTERS.map((d) => `<path d="${d}"/>`).join('')}</g>` +
-    `<g stroke="${color}" stroke-width="${FRAME.stroke}" stroke-linecap="square" stroke-linejoin="miter">` +
-    `<rect x="${FRAME.x}" y="${FRAME.y}" width="${FRAME.w}" height="${FRAME.h}" rx="5"/>` +
+    head(`${minX} ${minY} ${maxX - minX} ${maxY - minY}`) +
+    letters(color) +
+    `<g stroke="${color}" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round">` +
+    `<rect x="${FRAME.x}" y="${FRAME.y}" width="${FRAME.w}" height="${FRAME.h}" rx="${FRAME.r}"/>` +
     `<path d="M${PIVOT_X} ${FRAME.y}V${ARM_Y}"/>` +
     arm +
     `</g>` +
-    (withTag
-      ? `<g stroke="${color}" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">${tagline(FRAME.x + 26, FRAME.x + FRAME.w - 26, 168)}</g>`
-      : '') +
+    (withTag ? tag(color) : '') +
     `</svg>`
   );
 }

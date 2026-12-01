@@ -197,7 +197,7 @@ export function NovostiStrana() {
               </div>
               <Field label="Tekst">{(fid) => <TextArea id={fid} rows={2} value={f.tekst} onValue={(v) => setI(i, { tekst: v })} />}</Field>
               <div class="a-row-2">
-                <Field label="Vodi na">{(fid) => <Select id={fid} value={f.link} onValue={(v) => setI(i, { link: v })} options={saTrenutnim([...opcije.filter((o) => o.value), { value: '#kafe', label: 'Single origin (početna)' }], f.link)} />}</Field>
+                <Field label="Vodi na">{(fid) => <Select id={fid} value={f.link} onValue={(v) => setI(i, { link: v })} options={saTrenutnim([...opcije.filter((o) => o.value), { value: '#kafe', label: 'Coffee shop (početna)' }], f.link)} />}</Field>
                 <Field label="Tekst linka">{(fid) => <Input id={fid} value={f.linkTekst} onValue={(v) => setI(i, { linkTekst: v })} />}</Field>
               </div>
             </div>

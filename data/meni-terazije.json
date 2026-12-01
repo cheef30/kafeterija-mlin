@@ -1,30 +1,261 @@
 {
   "lokacija": "terazije",
-  "_napomena": "Kategorije su sa menija na kiosku. Kafe su prepisane sa table na kiosku (fotografija 20260731_162528), letnji napici sa table Letnje šeme i čaše (20260625_142233, 20260731_162444). TODO: potvrditi i uneti cene.",
+  "_napomena": "Asortiman od klijenta (mejl 30.11.2026, prilog „Tekst za sajt za Stefana”). Cene nisu poslate: TODO. Cena je broj u dinarima ili \"TODO\".",
   "kategorije": [
     {
       "naziv": "Espresso",
       "stavke": [
-        { "naziv": "Espresso", "opis": "", "cena": "TODO" },
-        { "naziv": "Cappuccino", "opis": "", "cena": "TODO" },
-        { "naziv": "Cappuccino Vanilla", "opis": "", "cena": "TODO" },
-        { "naziv": "Caffe Latte", "opis": "", "cena": "TODO" },
-        { "naziv": "Ice Coffee", "opis": "", "cena": "TODO" },
-        { "naziv": "Mocha Pistacchio", "opis": "", "cena": "TODO" },
-        { "naziv": "Mocha Nutella", "opis": "", "cena": "TODO" },
-        { "naziv": "Chai Latte", "opis": "", "cena": "TODO" }
+        {
+          "naziv": "Espresso House blend",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Americano",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Macchiato",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Cappuccino",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Cappuccino lešnik / vanila",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Double Espresso",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Cortado",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Espresso Single origin",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Double Espresso Single origin",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Cappuccino Single origin",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Mocha",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Mocha Nutella / Jaffa / Pistaccio",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Chai Latte",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Caffe Latte",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Caffe Latte lešnik / vanila / jagoda",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Hot Chocolate classic / Nutella",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Ice Coffee / Ice Mocha",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Ice Oat Caramel Latte",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Ice Latte lešnik / jagoda",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Matcha Latte",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Matcha Latte Strawberry",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Salted Caramel Latte",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Pumpkin Spice Latte",
+          "opis": "",
+          "cena": "TODO"
+        }
       ]
     },
     {
       "naziv": "Fresh & So Fresh",
       "stavke": [
-        { "naziv": "Mango Matcha", "opis": "Sezonski napitak.", "cena": "TODO" },
-        { "naziv": "Ice Latte Strawberry", "opis": "Sezonski napitak.", "cena": "TODO" }
+        {
+          "naziv": "Limunada",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Limunada zova",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Ceđena pomorandža",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Buđenje",
+          "opis": "jabuka, šargarepa, pomorandža",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Vitaminko",
+          "opis": "cvekla, šargarepa, pomorandža",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Praviša Zova",
+          "opis": "",
+          "cena": "TODO"
+        }
       ]
     },
-    { "naziv": "Smoothies & Shakes", "stavke": [] },
-    { "naziv": "Oatmeal Big Deal", "stavke": [] },
-    { "naziv": "Grab & Good", "stavke": [] },
-    { "naziv": "Afterwork", "stavke": [] }
+    {
+      "naziv": "Smoothies & Shakes",
+      "stavke": [
+        {
+          "naziv": "Bobica",
+          "opis": "šumsko voće, banana, med, jogurt",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Tropic Thunder",
+          "opis": "pomorandža, mango, ananas, banana",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Protein čoko šejk",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Bilder šejk",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Oatmeal Big Deal",
+      "stavke": [
+        {
+          "naziv": "Ovsena kaša cimet + banana",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Ovsena kaša šumsko voće",
+          "opis": "Vegan.",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Ovsena kaša čoko brusnica",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Chia puding",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Grab & Gooo",
+      "stavke": [
+        {
+          "naziv": "Bavarski sendvič",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Kroasan",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Kroasan sendvič",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Tost sendvič",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Pistać malina tart",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Choco Mafin",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Afterwork",
+      "stavke": [
+        {
+          "naziv": "Aperol Spritz 2Go",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Kuvano vino sa zimskim začinima",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    }
   ]
 }

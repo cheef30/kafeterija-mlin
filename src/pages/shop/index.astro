@@ -12,14 +12,14 @@ const filteri = [
 ];
 ---
 <Base
-  title="Mlin Shop · Šolje, majice i cegeri · Kafeterija Mlin"
-  description="Mlin Shop: šolje sa logom МЛИН, novogodišnja kolekcija šolja, majice i cegeri. Upit pošaljite mejlom, preuzimanje na jednoj od tri lokacije u Beogradu."
+  title="Mlin Shop · Kafa, šolje, majice i cegeri · Kafeterija Mlin"
+  description="Mlin Shop: single origin kafe, House Blend i Standard Blend, šolje sa logom МЛИН, novogodišnja kolekcija šolja, majice i cegeri. Upit pošaljite mejlom, preuzimanje na jednoj od tri lokacije u Beogradu."
   current="shop"
   path="/shop/"
 >
   <header class="wrap page-head">
     <h1>Mlin Shop</h1>
-    <p class="lead muted">Šolje, majice i cegeri sa logom МЛИН.</p>
+    <p class="lead muted">Kafa za kuću, šolje, majice i cegeri sa logom МЛИН.</p>
   </header>
 
   <section class="wrap" style="padding-bottom:var(--sec-y)" id="proizvodi" aria-label="Proizvodi">
@@ -48,7 +48,7 @@ const filteri = [
             <h2 class="product__title"><a class="product__name" href={u(`/shop/${p.id}/`)}>{p.naziv}</a></h2>
             <p>{p.opis}</p>
             <p class="product__price">
-              {c.staro && <s class="muted">{c.staro}</s>} {c.sada ?? 'Cena uskoro'}
+              {c.staro && <s class="muted">{c.staro}</s>} {c.sada ?? 'Cena uskoro'}{c.sada && p.cenaZa && <span class="product__za"> / {p.cenaZa}</span>}
               {dost && <span class="product__dost" data-dost={p.dostupnost}>{dost}</span>}
             </p>
             <div class="product__actions">

@@ -1,9 +1,601 @@
 {
   "lokacija": "novi-beograd",
-  "_napomena": "TODO: klijent šalje meni Novog Beograda. Stavka izgleda ovako: { \"naziv\": \"Cappuccino\", \"opis\": \"\", \"cena\": 250 }.",
+  "_napomena": "Asortiman od klijenta (mejl 30.11.2026, prilog „Tekst za sajt za Stefana”). Cene nisu poslate: TODO. Cena je broj u dinarima ili \"TODO\".",
   "kategorije": [
-    { "naziv": "Kafa", "stavke": [] },
-    { "naziv": "Saturday Brunch", "napomena": "Subotom do 15h", "stavke": [] },
-    { "naziv": "Hrana", "stavke": [] }
+    {
+      "naziv": "Espresso",
+      "stavke": [
+        {
+          "naziv": "Espresso House blend",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Americano",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Double Espresso",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Cappuccino, small / standard",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Cappuccino vanila / lešnik / badem / karamela",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Cappuccino Doppio",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Espresso Macchiato",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Latte Macchiato",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Caramel Latte Macchiato",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Single Origin Espresso, single / double",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Premium Single Origin Espresso, single / double",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Single Origin Cappuccino, small / standard",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Single Origin Cappuccino Double",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Filter Coffee, V60",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Mocha & Latte",
+      "stavke": [
+        {
+          "naziv": "Mocha Classic / White",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Mocha badem / orah / karamela / čoko-menta / Jaffa",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Mocha Black & White",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Mocha Nutella",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Domaća kafa „Jugoslovenka“",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Caffe Latte, Regular / Strong",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Caffe Latte vanila / lešnik / badem / karamela",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Cortado",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Babyccino",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Fire & Ice",
+      "stavke": [
+        {
+          "naziv": "Topla čokolada, crna / bela",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Topla čokolada, orah / badem / Jaffa",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Topla čokolada Nutella",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Čoko mleko mix",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Kakao Organic",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Espresso Freddo",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Cappuccino Freddo",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Ice Coffee",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Ice Mocha",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Mlin Affogato",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Mlin Affogato Double",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Fresh & So Fresh",
+      "stavke": [
+        {
+          "naziv": "Limunada",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Limunada med i đumbir",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Ceđena pomorandža",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Ceđena jabuka",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Ceđeni grejp",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Buđenje",
+          "opis": "pomorandža, šargarepa, jabuka",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Vitaminko",
+          "opis": "pomorandža, šargarepa, cvekla",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Zdravo Živo",
+          "opis": "cvekla, jabuka, đumbir",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Duško",
+          "opis": "šargarepa, jabuka, đumbir",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Bitldus",
+          "opis": "jabuka, cvekla, šargarepa",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Citrusni Eliksir",
+          "opis": "grejp, limun, pomorandža",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Tea for Tango",
+      "stavke": [
+        {
+          "naziv": "Selekcija čajeva",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Chai Latte",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Smoothie & Shake",
+      "stavke": [
+        {
+          "naziv": "Bobica",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Crvenka",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Nik Sloter",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Đumbirka",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Zdravko",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Smuti Brate",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Proteinski šejk",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Plazma šejk",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Banana čoko plazma šejk",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Bounty šejk",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Vode & sokovi",
+      "stavke": [
+        {
+          "naziv": "Gazirana voda",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Negazirana voda",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Gazirani sokovi",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Afterwork",
+      "stavke": [
+        {
+          "naziv": "Selekcija alkoholnih pića (18+)",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Oatmeal Big Deal",
+      "stavke": [
+        {
+          "naziv": "Čoko brusnica ovsena kaša",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Cimet banana ovsena kaša",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Mlin vegan kaša sa šumskim voćem",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Osvežavajuća hrskava granola",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Chia čoko ovsena kaša sa bananom",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Acai Bowl",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Eggcelent",
+      "stavke": [
+        {
+          "naziv": "Omlet Classic",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Omlet šunka i kačkavalj",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Omlet sa pršutom i sirom",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Omlet sa povrćem",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Proteinski omlet",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Strong Meal",
+      "stavke": [
+        {
+          "naziv": "Double Strong",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Jumbo Wrap",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Wrap It Up",
+      "stavke": [
+        {
+          "naziv": "Vege Summer Wrap",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Mlin Chicken Wrap",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Kroasani & sendviči",
+      "stavke": [
+        {
+          "naziv": "Kroasan",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Kroasan sa šunkom i kačkavaljem",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Kroasan sa pršutom, namazom od sira i salatom",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Classic Toast sendvič sa šunkom",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Grilled Cheese Toast",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Avocado Toast",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Mediteran sendvič",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Salate",
+      "stavke": [
+        {
+          "naziv": "Chicken Salad",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Mlin Summer Vege Salad",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "G.O.A.T. Salad",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Tuna Salad",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Salmon Salad",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Poke Bowl",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Mezze",
+      "stavke": [
+        {
+          "naziv": "Aperitivo Snacks",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Mlin daska",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Dezerti",
+      "stavke": [
+        {
+          "naziv": "Choco Brownie sa tri vrste belgijske čokolade",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Pistać malina tart",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Limun tart",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Proteinska čokoladica",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Proteinske kuglice",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Cookies od trostruke čokolade",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Domaće vanilice",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    },
+    {
+      "naziv": "Coffee Shop",
+      "stavke": [
+        {
+          "naziv": "Old Gold, domaća mlevena kafa, 100 g",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "House blend ili Standard blend, 100 g",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "House blend ili Standard blend, 1 kg",
+          "opis": "",
+          "cena": "TODO"
+        },
+        {
+          "naziv": "Single origin kafa različitog geografskog porekla, 250 g",
+          "opis": "",
+          "cena": "TODO"
+        }
+      ]
+    }
   ]
 }
