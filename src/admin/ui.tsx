@@ -1,7 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { state } from './store';
-import { REPO, branch } from './github';
+import { SAJT } from './server';
 
 let uid = 0;
 const useId = (p = 'f') => useRef(`${p}-${++uid}`).current;
@@ -17,7 +17,7 @@ export function Field(props: { label: string; hint?: ComponentChildren; error?: 
   );
 }
 
-type InputProps = Omit<JSX.HTMLAttributes<HTMLInputElement>, 'onInput' | 'value'> & { value: string | number | null | undefined; onValue: (v: string) => void };
+type InputProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, 'onInput' | 'value'> & { value: string | number | null | undefined; onValue: (v: string) => void };
 export function Input({ value, onValue, ...rest }: InputProps) {
   return <input class="a-input" value={value ?? ''} onInput={(e) => onValue((e.target as HTMLInputElement).value)} {...(rest as any)} />;
 }
@@ -94,7 +94,7 @@ export function Chips({ values, onChange, presets = [], placeholder, id }: { val
   );
 }
 
-export function Btn({ children, variant = 'secondary', size, ...rest }: JSX.HTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'publish'; size?: 'sm' }) {
+export function Btn({ children, variant = 'secondary', size, ...rest }: JSX.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'publish'; size?: 'sm' }) {
   return <button type="button" class={`a-btn a-btn--${variant} ${size === 'sm' ? 'a-btn--sm' : ''}`} {...(rest as any)}>{children}</button>;
 }
 
@@ -130,9 +130,9 @@ export function Confirm({ title, text, confirmLabel, onConfirm, onCancel, danger
   );
 }
 
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+const BASE = SAJT.replace(/\/$/, '');
 
-/** Sličica slike: nova (neobjavljena) iz memorije, objavljena sa sajta, a ako sajt još nije osvežen, sa GitHub-a. */
+/** Sličica slike: nova (neobjavljena) iz memorije, inače sa sajta. */
 export function Thumb({ id, alt = '', w = 480, class: cls = '', fokus }: { id: string; alt?: string; w?: number; class?: string; fokus?: string }) {
   const local = state.pregledi.get(id);
   const [src, setSrc] = useState(local ?? `${BASE}/img/${id}-${w}.jpg`);
@@ -145,8 +145,8 @@ export function Thumb({ id, alt = '', w = 480, class: cls = '', fokus }: { id: s
       loading="lazy"
       style={fokus ? { objectPosition: fokus } : undefined}
       onError={() => {
-        const raw = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.name}/${branch()}/public/img/${id}-480.jpg`;
-        if (src !== raw) setSrc(raw);
+        const manja = `${BASE}/img/${id}-480.jpg`;
+        if (src !== manja && !src.startsWith('blob:')) setSrc(manja);
       }}
     />
   );

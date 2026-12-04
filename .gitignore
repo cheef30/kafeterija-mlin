@@ -1,6 +1,5 @@
 node_modules/
-dist/
-.astro/
+paket/
 .DS_Store
 *.log
 

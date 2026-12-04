@@ -4,6 +4,7 @@ import { izmeni, podaci, toast, useStore } from './store';
 import { BiracSlika } from './slike';
 import { Btn, Card, Confirm, Empty, Field, Input, PageHead, Select, TextArea, Thumb, pomeri } from './ui';
 import { navigate } from './router';
+import { NalogKartice } from './nalog';
 
 /* ================= MENI ================= */
 interface Stavka { naziv: string; opis: string; cena: number | string | null; }
@@ -268,10 +269,7 @@ export function PodesavanjaStrana({ onOdjava, korisnik }: { onOdjava: () => void
           }}>Dodaj kategoriju</Btn>
         </div>
       </Card>
-      <Card title="Pristup">
-        <p>Prijavljeni ste kao <strong>{korisnik}</strong>. Ključ je sačuvan samo na ovom uređaju.</p>
-        <div class="a-btn-row"><Btn onClick={onOdjava}>Odjavi se</Btn><Btn variant="ghost" onClick={() => navigate('/')}>Nazad na pregled</Btn></div>
-      </Card>
+      <NalogKartice onOdjava={onOdjava} />
     </>
   );
 }

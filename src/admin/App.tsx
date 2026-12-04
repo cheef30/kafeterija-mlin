@@ -2,9 +2,10 @@ import { useEffect, useState } from 'preact/hooks';
 import { wordmarkSVG } from '../lib/wordmark.mjs';
 import { LOKACIJE, type ShopFajl, type SlikeFajl } from '../lib/model';
 import {
-  useStore, prijava, odjava, sacuvaniKljuc, ucitaj, podaci, brojIzmena, izmenjeniFajlovi, NAZIV_FAJLA,
-  odbaci, objavi, proveraPreObjave, zatvoriObjavu, poslednjiCommit,
+  useStore, prijava, podesi, odjava, proveriSesiju, ucitaj, podaci, brojIzmena, izmenjeniFajlovi, NAZIV_FAJLA,
+  odbaci, objavi, proveraPreObjave, zatvoriObjavu, brojNovihSlika, brojObrisanihSlika,
 } from './store';
+import { SAJT } from './server';
 import { useRoute, navigate } from './router';
 import { Btn, Card, Confirm, Field, Input, Modal, PageHead, TextArea } from './ui';
 import { SlikeStrana } from './slike';
@@ -12,16 +13,11 @@ import { ProizvodiStrana, ProizvodForma } from './proizvodi';
 import { MeniStrana, LokacijeStrana, NovostiStrana, PodesavanjaStrana } from './sadrzaj';
 
 const LOGO = wordmarkSVG({ tagline: false, title: 'Kafeterija Mlin' });
-const SAJT = import.meta.env.BASE_URL.replace(/\/$/, '') + '/';
 
 export default function App() {
   const st = useStore();
   const [proveren, setProveren] = useState(false);
-  useEffect(() => {
-    const k = sacuvaniKljuc();
-    if (k) prijava(k, true).finally(() => setProveren(true));
-    else setProveren(true);
-  }, []);
+  useEffect(() => { proveriSesiju().finally(() => setProveren(true)); }, []);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => { if (brojIzmena() > 0) { e.preventDefault(); e.returnValue = ''; } };
     window.addEventListener('beforeunload', warn);
@@ -29,15 +25,15 @@ export default function App() {
   }, []);
 
   if (!proveren) return <div class="a-boot" aria-busy="true">Učitavanje…</div>;
-  if (!st.korisnik) return <Login />;
+  if (!st.korisnik) return st.setup ? <Setup /> : <Login />;
   return <Shell />;
 }
 
 /* ---------- Prijava ---------- */
 function Login() {
   const st = useStore();
-  const [kljuc, setKljuc] = useState('');
-  const [zapamti, setZapamti] = useState(true);
+  const [korisnik, setKorisnik] = useState('');
+  const [lozinka, setLozinka] = useState('');
   const [pomoc, setPomoc] = useState(false);
   return (
     <main class="a-login">
@@ -45,19 +41,61 @@ function Login() {
         <div class="a-login__logo" dangerouslySetInnerHTML={{ __html: LOGO }} />
         <h1>Administracija sajta</h1>
         <p class="a-muted">Slike, proizvodi, meni i radno vreme Kafeterije Mlin.</p>
-        <form onSubmit={(e) => { e.preventDefault(); if (kljuc.trim()) prijava(kljuc, zapamti); }}>
-          <Field label="Pristupni ključ" error={st.greska ?? undefined} hint="Ključ ste dobili od Stefana. Počinje sa github_pat_ ili ghp_.">
-            {(id) => <Input id={id} type="password" autocomplete="current-password" value={kljuc} onValue={setKljuc} required />}
+        <form onSubmit={(e) => { e.preventDefault(); if (korisnik.trim() && lozinka) prijava(korisnik, lozinka); }}>
+          <Field label="Korisničko ime">
+            {(id) => <Input id={id} autocomplete="username" autocapitalize="none" spellcheck={false} value={korisnik} onValue={setKorisnik} required />}
           </Field>
-          <label class="a-check"><input type="checkbox" checked={zapamti} onChange={() => setZapamti(!zapamti)} /> Zapamti me na ovom uređaju</label>
-          <button class="a-btn a-btn--primary a-btn--block" type="submit" disabled={st.ucitavanje || !kljuc.trim()}>
+          <Field label="Lozinka" error={st.greska ?? undefined}>
+            {(id) => <Input id={id} type="password" autocomplete="current-password" value={lozinka} onValue={setLozinka} required />}
+          </Field>
+          <button class="a-btn a-btn--primary a-btn--block" type="submit" disabled={st.ucitavanje || !korisnik.trim() || !lozinka}>
             {st.ucitavanje ? 'Proveravam…' : 'Prijavi se'}
           </button>
         </form>
-        <button type="button" class="a-link-btn" onClick={() => setPomoc(!pomoc)} aria-expanded={pomoc}>Nemam ključ</button>
+        <button type="button" class="a-link-btn" onClick={() => setPomoc(!pomoc)} aria-expanded={pomoc}>Zaboravljena lozinka</button>
         {pomoc && (
-          <p class="a-hint">Ključ pravi Stefan (GitHub, Fine-grained token, samo za repo kafeterija-mlin, dozvole Contents: Read and write i Actions: Read). Uputstvo je u fajlu UPUTSTVO-ZA-IZMENE.md.</p>
+          <p class="a-hint">Drugi korisnik admina može da vam napravi novi nalog u Podešavanjima. Ako ste jedini korisnik, javite se Stefanu: lozinka se resetuje na hostingu.</p>
         )}
+      </div>
+      <p class="a-login__foot"><a href={SAJT}>Nazad na sajt</a></p>
+    </main>
+  );
+}
+
+/* ---------- Prvo podešavanje (samo dok admin nema nijedan nalog) ---------- */
+function Setup() {
+  const st = useStore();
+  const [f, setF] = useState({ kljuc: '', ime: '', korisnik: '', lozinka: '', ponovo: '' });
+  const set = (patch: Partial<typeof f>) => setF({ ...f, ...patch });
+  const losa = f.lozinka.length > 0 && f.lozinka.length < 10;
+  const razlika = f.ponovo.length > 0 && f.ponovo !== f.lozinka;
+  const spremno = f.kljuc.trim() && f.ime.trim() && /^[a-z0-9._-]{3,32}$/.test(f.korisnik.trim().toLowerCase()) && f.lozinka.length >= 10 && f.lozinka === f.ponovo;
+  return (
+    <main class="a-login">
+      <div class="a-login__card">
+        <div class="a-login__logo" dangerouslySetInnerHTML={{ __html: LOGO }} />
+        <h1>Prvo podešavanje</h1>
+        <p class="a-muted">Napravite nalog za administraciju sajta. Ovo se radi samo jednom.</p>
+        <form onSubmit={(e) => { e.preventDefault(); if (spremno) podesi({ kljuc: f.kljuc.trim(), korisnik: f.korisnik.trim().toLowerCase(), ime: f.ime.trim(), lozinka: f.lozinka }); }}>
+          <Field label="Ključ za podešavanje" hint="Dobili ste ga uz paket sajta (fajl KLJUC-ZA-PODESAVANJE.txt).">
+            {(id) => <Input id={id} autocomplete="off" spellcheck={false} value={f.kljuc} onValue={(v) => set({ kljuc: v })} required />}
+          </Field>
+          <Field label="Vaše ime" hint="Prikazuje se u adminu, npr. Bora.">
+            {(id) => <Input id={id} autocomplete="name" value={f.ime} onValue={(v) => set({ ime: v })} required maxLength={60} />}
+          </Field>
+          <Field label="Korisničko ime" hint="Mala slova i brojevi, npr. bora.">
+            {(id) => <Input id={id} autocomplete="username" autocapitalize="none" spellcheck={false} value={f.korisnik} onValue={(v) => set({ korisnik: v })} required maxLength={32} />}
+          </Field>
+          <Field label="Lozinka" hint="Bar 10 znakova. Najbolje nekoliko reči, npr. kafa-mlin-terazije-2017." error={losa ? 'Lozinka mora da ima bar 10 znakova.' : undefined}>
+            {(id) => <Input id={id} type="password" autocomplete="new-password" value={f.lozinka} onValue={(v) => set({ lozinka: v })} required />}
+          </Field>
+          <Field label="Lozinka još jednom" error={razlika ? 'Lozinke se ne poklapaju.' : st.greska ?? undefined}>
+            {(id) => <Input id={id} type="password" autocomplete="new-password" value={f.ponovo} onValue={(v) => set({ ponovo: v })} required />}
+          </Field>
+          <button class="a-btn a-btn--primary a-btn--block" type="submit" disabled={st.ucitavanje || !spremno}>
+            {st.ucitavanje ? 'Čuvam…' : 'Napravi nalog i uđi'}
+          </button>
+        </form>
       </div>
       <p class="a-login__foot"><a href={SAJT}>Nazad na sajt</a></p>
     </main>
@@ -127,7 +165,7 @@ function Shell() {
       {st.objava && <ObjavaStatus />}
       {odjavaPitanje && (
         <Confirm title="Odjaviti se?" danger={brojIzmena() > 0}
-          text={brojIzmena() > 0 ? <p>Imate neobjavljene izmene ({brojIzmena()}). Biće izgubljene.</p> : <p>Ključ će biti uklonjen sa ovog uređaja.</p>}
+          text={brojIzmena() > 0 ? <p>Imate neobjavljene izmene ({brojIzmena()}). Biće izgubljene.</p> : <p>Za sledeći ulazak biće potrebni korisničko ime i lozinka.</p>}
           confirmLabel="Odjavi se" onCancel={() => setOdjavaPitanje(false)} onConfirm={() => { setOdjavaPitanje(false); odjava(); }} />
       )}
     </div>
@@ -145,8 +183,8 @@ function PublishBar() {
       <span>Sve izmene su objavljene.</span>
     </div>
   );
-  const noveSlike = new Set([...st.uploadi.keys()].map((p) => p.replace(/^public\/img\//, '').replace(/-\d+\.\w+$/, ''))).size;
-  const obrisaneSlike = new Set([...st.brisanja].map((p) => p.replace(/^public\/img\//, '').replace(/-\d+\.\w+$/, ''))).size;
+  const noveSlike = brojNovihSlika();
+  const obrisaneSlike = brojObrisanihSlika();
   const fajlovi = izmenjeniFajlovi().map((p) => NAZIV_FAJLA[p] ?? p);
   return (
     <div class="a-publish" aria-live="polite">
@@ -172,7 +210,7 @@ function ObjaviModal({ onClose, opis }: { onClose: () => void; opis: string[] })
   return (
     <Modal title="Objava na sajt" onClose={onClose} footer={<>
       <Btn onClick={onClose}>Odustani</Btn>
-      <Btn variant="publish" disabled={problemi.length > 0} onClick={() => { onClose(); objavi(`Admin: ${poruka.trim() || opis.join(', ')}`); }}>Objavi</Btn>
+      <Btn variant="publish" disabled={problemi.length > 0} onClick={() => { onClose(); objavi(poruka.trim() || opis.join(', ')); }}>Objavi</Btn>
     </>}>
       <p>Šta ide na sajt:</p>
       <ul class="a-list">{opis.map((o) => <li>{o}</li>)}</ul>
@@ -182,7 +220,7 @@ function ObjaviModal({ onClose, opis }: { onClose: () => void; opis: string[] })
           <ul class="a-list">{problemi.map((p) => <li>{p}</li>)}</ul>
         </div>
       ) : (
-        <Field label="Kratka beleška (opciono)" hint="Za istoriju izmena, npr. „Nove cene na Terazijama”.">
+        <Field label="Kratka beleška (opciono)" hint="Za istoriju izmena u Podešavanjima, npr. „Nove cene na Terazijama”.">
           {(id) => <TextArea id={id} rows={2} value={poruka} onValue={setPoruka} maxLength={120} />}
         </Field>
       )}
@@ -193,12 +231,12 @@ function ObjaviModal({ onClose, opis }: { onClose: () => void; opis: string[] })
 function ObjavaStatus() {
   const { objava } = useStore();
   if (!objava) return null;
-  const radi = objava.faza === 'cuvanje' || objava.faza === 'gradjenje';
+  const radi = objava.faza === 'cuvanje';
   return (
     <div class={`a-deploy a-deploy--${objava.faza}`} role="status" aria-live="polite">
       {radi && <span class="a-spinner" aria-hidden="true" />}
       <div class="a-deploy__text">
-        <strong>{objava.faza === 'cuvanje' ? 'Čuvam izmene' : objava.faza === 'gradjenje' ? 'Sajt se objavljuje' : objava.faza === 'gotovo' ? 'Objavljeno' : objava.faza === 'bez-automatike' ? 'Sačuvano' : 'Greška'}</strong>
+        <strong>{objava.faza === 'cuvanje' ? 'Objavljujem' : objava.faza === 'gotovo' ? 'Objavljeno' : 'Greška'}</strong>
         <span>{objava.poruka}</span>
       </div>
       {objava.faza === 'gotovo' && <a class="a-btn a-btn--sm a-btn--secondary" href={SAJT} target="_blank" rel="noopener">Otvori sajt</a>}
@@ -210,8 +248,7 @@ function ObjavaStatus() {
 /* ---------- Pregled ---------- */
 function Pregled() {
   const st = useStore();
-  const [commit, setCommit] = useState<{ poruka: string; datum: string; autor: string } | null>(null);
-  useEffect(() => { poslednjiCommit()?.then((c) => c && setCommit(c)).catch(() => {}); }, [st.objava?.faza]);
+  const poslednja = st.dnevnik[0];
 
   const lok = podaci<any[]>('lokacije') ?? [];
   const shop = podaci<ShopFajl>('shop');
@@ -236,7 +273,7 @@ function Pregled() {
 
   return (
     <>
-      <PageHead title={`Zdravo${ime ? `, ${ime}` : ''}`} desc="Ovde menjate sadržaj sajta. Izmene se čuvaju kao nacrt dok ne kliknete „Objavi na sajt”." />
+      <PageHead title={`Zdravo${ime ? `, ${ime}` : ''}`} desc="Ovde menjate sadržaj sajta. Izmene se čuvaju kao nacrt dok ne kliknete „Objavi na sajt”, a onda su odmah na sajtu." />
       <div class="a-dash">
         <Card title="Brze akcije">
           <div class="a-quick">
@@ -247,13 +284,14 @@ function Pregled() {
           </div>
         </Card>
         <Card title="Poslednja objava">
-          {commit ? (
+          {poslednja ? (
             <div class="a-stack">
-              <p class="a-big">{new Date(commit.datum).toLocaleString('sr-Latn-RS', { dateStyle: 'medium', timeStyle: 'short' })}</p>
-              <p class="a-muted">{commit.poruka}</p>
-              <p class="a-muted">Autor: {commit.autor}</p>
+              <p class="a-big">{new Date(poslednja.datum).toLocaleString('sr-Latn-RS', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+              <p class="a-muted">{poslednja.opis}</p>
+              <p class="a-muted">Korisnik: {poslednja.korisnik}</p>
+              <a class="a-link" href="#/podesavanja">Istorija izmena</a>
             </div>
-          ) : <p class="a-muted">Učitavam…</p>}
+          ) : <p class="a-muted">Još nema objava iz admina.</p>}
           <a class="a-link" href={SAJT} target="_blank" rel="noopener">Otvori sajt ↗</a>
         </Card>
         <Card title={`Šta još nedostaje (${gotovo}/${lista.length})`}>

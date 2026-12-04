@@ -1,59 +1,61 @@
-// Stanje admin panela: sadržaj sa GitHub-a, nacrt izmena i slike koje čekaju objavu.
-// Ništa ne ide na sajt dok korisnik ne klikne „Objavi”: tada sve izmene idu u jednom commitu.
-import { useEffect, useReducer } from 'preact/hooks';
-import { GitHub, GitHubError, type FileChange } from './github';
+// Stanje admin panela: sadržaj sa servera, nacrt izmena i slike koje čekaju objavu.
+// Ništa ne ide na sajt dok korisnik ne klikne „Objavi”: tada se šalju slike, pa svi izmenjeni fajlovi odjednom.
+import { useEffect, useState } from 'preact/hooks';
+import { api, ServerGreska, type Unos } from './server';
 import type { Slika, ShopFajl, SlikeFajl } from '../lib/model';
 import { LOKACIJE } from '../lib/model';
 
+/** Ključ u adminu → ime fajla na serveru (podaci/<ime>.json). */
 export const FAJLOVI = {
-  slike: 'data/slike.json',
-  shop: 'data/shop.json',
-  lokacije: 'data/lokacije.json',
-  novosti: 'data/novosti.json',
-  izdvajamo: 'data/izdvajamo.json',
-  kontakt: 'data/kontakt.json',
-  ...Object.fromEntries(LOKACIJE.map((l) => [`meni-${l.id}`, `data/meni-${l.id}.json`])),
+  slike: 'slike',
+  shop: 'shop',
+  lokacije: 'lokacije',
+  novosti: 'novosti',
+  izdvajamo: 'izdvajamo',
+  kontakt: 'kontakt',
+  ...Object.fromEntries(LOKACIJE.map((l) => [`meni-${l.id}`, `meni-${l.id}`])),
 } as Record<string, string>;
 
 export const NAZIV_FAJLA: Record<string, string> = {
-  'data/slike.json': 'Slike',
-  'data/shop.json': 'Proizvodi',
-  'data/lokacije.json': 'Lokacije',
-  'data/novosti.json': 'Novosti',
-  'data/izdvajamo.json': 'Izdvajamo',
-  'data/kontakt.json': 'Kontakt',
-  ...Object.fromEntries(LOKACIJE.map((l) => [`data/meni-${l.id}.json`, `Meni: ${l.naziv}`])),
+  slike: 'Slike',
+  shop: 'Proizvodi',
+  lokacije: 'Lokacije',
+  novosti: 'Novosti',
+  izdvajamo: 'Izdvajamo',
+  kontakt: 'Kontakt',
+  ...Object.fromEntries(LOKACIJE.map((l) => [`meni-${l.id}`, `Meni: ${l.naziv}`])),
 };
 
-interface Fajl { sha: string; original: string; data: any; }
+interface Fajl { verzija: string; original: string; data: any; }
 
 export interface Korisnik { login: string; name: string; avatar: string; }
 
 export interface Objava {
-  faza: 'cuvanje' | 'gradjenje' | 'gotovo' | 'greska' | 'bez-automatike';
+  faza: 'cuvanje' | 'gotovo' | 'greska';
   poruka: string;
-  sha?: string;
-  url?: string;
 }
 
 interface State {
   korisnik: Korisnik | null;
+  /** admin još nema nijedan nalog: prikazuje se prvo podešavanje */
+  setup: boolean;
   ucitavanje: boolean;
   greska: string | null;
   fajlovi: Record<string, Fajl>;
-  /** nove slike: putanja u repou → sadržaj */
+  /** nove slike: ime fajla u img/ → sadržaj */
   uploadi: Map<string, Blob>;
-  /** putanje koje se brišu pri objavi */
+  /** imena fajlova u img/ koji se brišu pri objavi */
   brisanja: Set<string>;
   /** pregled nove (neobjavljene) slike: id → object URL */
   pregledi: Map<string, string>;
   objava: Objava | null;
+  dnevnik: Unos[];
   toast: { tekst: string; tip: 'ok' | 'greska' } | null;
 }
 
-let gh: GitHub | null = null;
 export let state: State = {
   korisnik: null,
+  setup: false,
   ucitavanje: false,
   greska: null,
   fajlovi: {},
@@ -61,6 +63,7 @@ export let state: State = {
   brisanja: new Set(),
   pregledi: new Map(),
   objava: null,
+  dnevnik: [],
   toast: null,
 };
 
@@ -71,70 +74,90 @@ function emit(patch: Partial<State> = {}) {
 }
 
 export function useStore(): State {
-  const [, force] = useReducer((x: number) => x + 1, 0);
+  const [, setN] = useState(0);
   useEffect(() => {
-    slusaoci.add(force);
-    return () => { slusaoci.delete(force); };
+    const osvezi = () => setN((n) => n + 1);
+    slusaoci.add(osvezi);
+    return () => { slusaoci.delete(osvezi); };
   }, []);
   return state;
 }
 
+const korisnikIz = (k: { korisnik: string; ime: string }): Korisnik => ({ login: k.korisnik, name: k.ime, avatar: '' });
+const poruka = (e: unknown, rezerva: string) => (e instanceof Error && e.message) || rezerva;
+
 /* ---------- Prijava ---------- */
-const KLJUC = 'mlin-admin-kljuc';
 
-export function sacuvaniKljuc(): string | null {
-  try { return localStorage.getItem(KLJUC) || sessionStorage.getItem(KLJUC); } catch { return null; }
-}
-
-export async function prijava(token: string, zapamti: boolean): Promise<void> {
-  emit({ ucitavanje: true, greska: null });
+/** Pri otvaranju admina: da li je sesija još aktivna i da li je admin podešen. */
+export async function proveriSesiju(): Promise<void> {
   try {
-    const g = new GitHub(token.trim());
-    const info = await g.proveri();
-    if (!info.mozePisati) throw new Error('Ovaj ključ može samo da čita sajt. Potreban je ključ sa dozvolom za izmene (Contents: Read and write).');
-    gh = g;
-    try {
-      (zapamti ? localStorage : sessionStorage).setItem(KLJUC, token.trim());
-    } catch { /* privatni režim */ }
-    emit({ korisnik: { login: info.login, name: info.name, avatar: info.avatar } });
-    await ucitaj();
-  } catch (e: any) {
-    const poruka = e instanceof GitHubError && e.status === 401 ? 'Ključ nije ispravan ili je istekao.'
-      : e instanceof GitHubError && e.status === 404 ? 'Ključ nema pristup repou kafeterija-mlin.'
-      : e?.message || 'Prijava nije uspela.';
-    emit({ ucitavanje: false, greska: poruka, korisnik: null });
-    gh = null;
+    const s = await api.stanje();
+    emit({ setup: s.setup, korisnik: s.korisnik ? korisnikIz(s.korisnik) : null });
+    if (s.korisnik) await ucitaj();
+  } catch (e) {
+    emit({ greska: poruka(e, 'Server ne odgovara.') });
   }
 }
 
-export function odjava() {
-  try { localStorage.removeItem(KLJUC); sessionStorage.removeItem(KLJUC); } catch { /* */ }
-  gh = null;
+export async function prijava(korisnik: string, lozinka: string): Promise<void> {
+  emit({ ucitavanje: true, greska: null });
+  try {
+    const s = await api.prijava(korisnik.trim(), lozinka);
+    emit({ korisnik: s.korisnik ? korisnikIz(s.korisnik) : null, setup: false });
+    await ucitaj();
+  } catch (e) {
+    emit({ ucitavanje: false, greska: poruka(e, 'Prijava nije uspela.'), korisnik: null });
+  }
+}
+
+export async function podesi(p: { kljuc: string; korisnik: string; ime: string; lozinka: string }): Promise<void> {
+  emit({ ucitavanje: true, greska: null });
+  try {
+    const s = await api.setup(p);
+    emit({ korisnik: s.korisnik ? korisnikIz(s.korisnik) : null, setup: false });
+    await ucitaj();
+  } catch (e) {
+    emit({ ucitavanje: false, greska: poruka(e, 'Podešavanje nije uspelo.') });
+  }
+}
+
+export async function odjava() {
+  try { await api.odjava(); } catch { /* sesija je možda već istekla */ }
   state.pregledi.forEach((u) => URL.revokeObjectURL(u));
-  emit({ korisnik: null, fajlovi: {}, uploadi: new Map(), brisanja: new Set(), pregledi: new Map(), objava: null });
+  emit({ korisnik: null, fajlovi: {}, uploadi: new Map(), brisanja: new Set(), pregledi: new Map(), objava: null, greska: null });
+}
+
+/** Server je javio da sesija ne važi: vrati na prijavu, ali sačuvaj nacrt u memoriji dok se korisnik ne prijavi ponovo. */
+function obradiGresku(e: unknown): string {
+  if (e instanceof ServerGreska && (e.status === 401 || e.status === 403) && /prijav|Sesija/.test(e.message)) {
+    emit({ korisnik: null, greska: 'Sesija je istekla. Prijavite se ponovo; neobjavljene izmene ostaju dok ne zatvorite stranu.' });
+  }
+  return poruka(e, 'Došlo je do greške.');
 }
 
 /* ---------- Učitavanje ---------- */
+const normalizuj = (d: any) => `${JSON.stringify(d, null, 2)}\n`;
+
 export async function ucitaj() {
-  if (!gh) return;
   emit({ ucitavanje: true, greska: null });
   try {
-    const parovi = await Promise.all(
-      Object.values(FAJLOVI).map(async (p) => {
-        const { text, sha } = await gh!.procitaj(p);
-        return [p, { sha, original: normalizuj(JSON.parse(text)), data: JSON.parse(text) }] as const;
-      })
-    );
-    emit({ fajlovi: Object.fromEntries(parovi), ucitavanje: false });
-  } catch (e: any) {
-    emit({ ucitavanje: false, greska: `Sadržaj nije učitan: ${e?.message || e}` });
+    const r = await api.sadrzaj();
+    const imaNacrt = brojIzmena() > 0;
+    const fajlovi: Record<string, Fajl> = {};
+    for (const [ime, f] of Object.entries(r.fajlovi)) {
+      const data = JSON.parse(f.tekst);
+      // posle ponovne prijave nacrt ostaje; osvežava se samo verzija sa servera
+      const stari = state.fajlovi[ime];
+      fajlovi[ime] = imaNacrt && stari ? { ...stari, verzija: f.verzija } : { verzija: f.verzija, original: normalizuj(data), data };
+    }
+    emit({ fajlovi, dnevnik: r.dnevnik, ucitavanje: false });
+  } catch (e) {
+    emit({ ucitavanje: false, greska: `Sadržaj nije učitan: ${obradiGresku(e)}` });
   }
 }
 
-const normalizuj = (d: any) => `${JSON.stringify(d, null, 2)}\n`;
-
 /* ---------- Čitanje i izmena podataka ---------- */
-export function podaci<T = any>(kljuc: keyof typeof FAJLOVI | string): T {
+export function podaci<T = any>(kljuc: string): T {
   const p = FAJLOVI[kljuc] ?? kljuc;
   return state.fajlovi[p]?.data as T;
 }
@@ -152,16 +175,18 @@ export function izmenjeniFajlovi(): string[] {
   return Object.entries(state.fajlovi).filter(([, f]) => normalizuj(f.data) !== f.original).map(([p]) => p);
 }
 
+const idSlike = (ime: string) => ime.replace(/-\d+\.\w+$/, '');
+export const brojNovihSlika = () => new Set([...state.uploadi.keys()].map(idSlike)).size;
+export const brojObrisanihSlika = () => new Set([...state.brisanja].map(idSlike)).size;
+
 export function brojIzmena(): number {
-  const noveSlike = new Set([...state.uploadi.keys()].map((p) => p.replace(/^public\/img\//, '').replace(/-\d+\.\w+$/, ''))).size;
-  const obrisane = new Set([...state.brisanja].map((p) => p.replace(/^public\/img\//, '').replace(/-\d+\.\w+$/, ''))).size;
-  return izmenjeniFajlovi().length + noveSlike + obrisane;
+  return izmenjeniFajlovi().length + brojNovihSlika() + brojObrisanihSlika();
 }
 
 /* ---------- Slike ---------- */
 export function dodajSliku(s: Slika, fajlovi: { ime: string; blob: Blob }[], pregled: Blob) {
   const uploadi = new Map(state.uploadi);
-  for (const f of fajlovi) uploadi.set(`public/img/${f.ime}`, f.blob);
+  for (const f of fajlovi) uploadi.set(f.ime, f.blob);
   const pregledi = new Map(state.pregledi);
   pregledi.set(s.id, URL.createObjectURL(pregled));
   izmeni<SlikeFajl>('slike', (d) => { d.slike.unshift(s); });
@@ -182,12 +207,12 @@ export function upotrebaSlike(id: string): string[] {
 export function obrisiSliku(id: string) {
   const s = podaci<SlikeFajl>('slike').slike.find((x) => x.id === id);
   if (!s) return;
-  const putanje = s.sirine.flatMap((w) => s.formati.map((f) => `public/img/${id}-${w}.${f}`));
+  const imena = s.sirine.flatMap((w) => s.formati.map((f) => `${id}-${w}.${f}`));
   const uploadi = new Map(state.uploadi);
   const brisanja = new Set(state.brisanja);
-  for (const p of putanje) {
-    if (uploadi.has(p)) uploadi.delete(p); // nova slika: samo je izbaci iz nacrta
-    else brisanja.add(p);
+  for (const ime of imena) {
+    if (uploadi.has(ime)) uploadi.delete(ime); // nova slika: samo je izbaci iz nacrta
+    else brisanja.add(ime);
   }
   const pregledi = new Map(state.pregledi);
   const u = pregledi.get(id);
@@ -195,6 +220,7 @@ export function obrisiSliku(id: string) {
   izmeni<SlikeFajl>('slike', (d) => { d.slike = d.slike.filter((x) => x.id !== id); });
   izmeni<ShopFajl>('shop', (d) => d.proizvodi.forEach((p) => { p.slike = p.slike.filter((x) => x !== id); }));
   izmeni<any[]>('novosti', (d) => d.forEach((n) => { if (n.slika === id) n.slika = null; }));
+  izmeni<any[]>('izdvajamo', (d) => d.forEach((n) => { if (n.slika === id) n.slika = null; }));
   emit({ uploadi, brisanja, pregledi });
 }
 
@@ -227,65 +253,38 @@ export function proveraPreObjave(): string[] {
   return problemi;
 }
 
-export async function objavi(poruka: string) {
-  if (!gh) return;
-  const izmene: FileChange[] = [];
+export async function objavi(opis: string) {
   const json = izmenjeniFajlovi();
-  emit({ objava: { faza: 'cuvanje', poruka: 'Proveravam da li je neko u međuvremenu menjao sadržaj' } });
+  const uploadi = [...state.uploadi];
+  if (!json.length && !uploadi.length && !state.brisanja.size) return;
+  emit({ objava: { faza: 'cuvanje', poruka: 'Pripremam izmene' } });
   try {
-    // konflikt: neko drugi je menjao isti fajl posle učitavanja
-    for (const p of json) {
-      const sha = await gh.shaFajla(p);
-      if (sha && sha !== state.fajlovi[p].sha) {
-        throw new Error(`Neko je u međuvremenu menjao „${NAZIV_FAJLA[p] ?? p}”. Kopirajte svoje izmene, osvežite stranu i ponovite.`);
-      }
+    // 1) slike, jedna po jedna (ako nešto pukne, sajt se ne menja: slike bez zapisa u biblioteci se ne prikazuju)
+    let i = 0;
+    for (const [ime, blob] of uploadi) {
+      i++;
+      emit({ objava: { faza: 'cuvanje', poruka: `Šaljem sliku ${i} od ${uploadi.length}` } });
+      await api.otpremi(ime, blob);
     }
-    for (const p of json) izmene.push({ path: p, content: normalizuj(state.fajlovi[p].data) });
-    for (const [p, b] of state.uploadi) izmene.push({ path: p, content: b });
-    for (const p of state.brisanja) izmene.push({ path: p, delete: true });
-    if (!izmene.length) { emit({ objava: null }); return; }
-
-    const sha = await gh.commit(izmene, poruka, (k) => emit({ objava: { faza: 'cuvanje', poruka: k } }));
-    // nacrt je sada objavljen: novi originali
-    const fajlovi = { ...state.fajlovi };
-    for (const p of json) fajlovi[p] = { ...fajlovi[p], original: normalizuj(fajlovi[p].data) };
-    emit({ fajlovi, uploadi: new Map(), brisanja: new Set(), objava: { faza: 'gradjenje', poruka: 'Izmene su sačuvane. Sajt se gradi, obično oko 1 minut.', sha } });
-    // osveži SHA-ove za sledeću objavu
-    for (const p of json) {
-      const s = await gh.shaFajla(p);
-      if (s) state.fajlovi[p].sha = s;
-    }
-    pratiObjavu(sha);
-  } catch (e: any) {
-    emit({ objava: { faza: 'greska', poruka: e?.message || String(e) } });
-  }
-}
-
-async function pratiObjavu(sha: string) {
-  const start = Date.now();
-  while (Date.now() - start < 6 * 60_000) {
-    await new Promise((r) => setTimeout(r, 6000));
-    const run = await gh?.objava(sha);
-    if (!run) {
-      if (Date.now() - start > 45_000) {
-        emit({ objava: { faza: 'bez-automatike', poruka: 'Izmene su sačuvane, ali automatska objava nije uključena. Sajt će se osvežiti kad Stefan pokrene objavu.', sha } });
-        return;
-      }
-      continue;
-    }
-    if (run.status === 'completed') {
-      emit({
-        objava: run.zakljucak === 'success'
-          ? { faza: 'gotovo', poruka: 'Objavljeno. Izmene su na sajtu (osvežite stranu sajta).', sha, url: run.url }
-          : { faza: 'greska', poruka: 'Objava nije uspela. Izmene su sačuvane; javite Stefanu.', sha, url: run.url },
-      });
-      return;
-    }
+    // 2) svi izmenjeni fajlovi odjednom
+    emit({ objava: { faza: 'cuvanje', poruka: 'Čuvam izmene' } });
+    const fajlovi = Object.fromEntries(json.map((p) => [p, { tekst: normalizuj(state.fajlovi[p].data), verzija: state.fajlovi[p].verzija }]));
+    const r = await api.sacuvaj({
+      fajlovi,
+      brisanja: [...state.brisanja],
+      opis,
+      noveSlike: brojNovihSlika(),
+      obrisaneSlike: brojObrisanihSlika(),
+    });
+    // nacrt je sada objavljen: novi originali i verzije
+    const novi = { ...state.fajlovi };
+    for (const p of json) novi[p] = { ...novi[p], original: normalizuj(novi[p].data), verzija: r.verzije[p] ?? novi[p].verzija };
+    state.pregledi.forEach((u) => URL.revokeObjectURL(u));
+    emit({ fajlovi: novi, uploadi: new Map(), brisanja: new Set(), pregledi: new Map(), objava: { faza: 'gotovo', poruka: 'Izmene su na sajtu. Osvežite stranu sajta da ih vidite.' } });
+    api.istorija().then((h) => emit({ dnevnik: h.dnevnik.slice(0, 5) })).catch(() => {});
+  } catch (e) {
+    emit({ objava: { faza: 'greska', poruka: obradiGresku(e) } });
   }
 }
 
 export function zatvoriObjavu() { emit({ objava: null }); }
-
-export async function poslednjiCommit() {
-  return gh?.poslednjiCommit();
-}
