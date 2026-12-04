@@ -410,8 +410,8 @@ h3 {
 .curve__phases li::before { content: '0' counter(faza); color: var(--bakar-svetli); }
 .curve__phases li:last-child { color: var(--bakar-svetli); }
 @media (min-width: 1024px) {
-  .curve__phases { display: block; position: relative; height: 1.5em; }
-  .curve__phases li { position: absolute; top: 0; left: var(--x); white-space: nowrap; }
+  .curve__phases { display: block; position: relative; height: 2.8em; }
+  .curve__phases li { position: absolute; top: 0; left: var(--x); max-width: 13%; line-height: 1.35; }
   .curve__phases li:last-child { left: auto; right: calc(100% - var(--x)); }
 }
 .js .curve__line { stroke-dasharray: 1; stroke-dashoffset: var(--draw, 1); }
