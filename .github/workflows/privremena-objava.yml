@@ -1,0 +1,63 @@
+# PRIVREMENO, dok sajt ne pređe na hosting (mlinkafeterija.rs).
+# Kad admin na cheef30.github.io/kafeterija-mlin/admin/ objavi izmene (commit u data/ ili public/img/),
+# ova objava gradi poslednju Astro verziju sajta (grana stari-sajt) sa najnovijim sadržajem iz main-a
+# i postavlja je na GitHub Pages. Posle prelaska na hosting ovaj fajl se briše.
+name: Privremena objava (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths: ['data/**', 'public/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kod sajta (grana stari-sajt)
+        uses: actions/checkout@v4
+        with:
+          ref: stari-sajt
+          path: sajt
+      - name: Najnoviji sadržaj (main)
+        uses: actions/checkout@v4
+        with:
+          path: sadrzaj
+          sparse-checkout: |
+            data
+            public
+      - name: Sadržaj u kod
+        run: |
+          cp -r sadrzaj/data/. sajt/data/
+          cp -r sadrzaj/public/img/. sajt/public/img/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sajt/package-lock.json
+      - run: npm ci
+        working-directory: sajt
+      - run: npm run build
+        working-directory: sajt
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sajt/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
