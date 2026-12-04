@@ -1,31 +1,44 @@
-# Uputstvo za izmene · Kafeterija Mlin
+# Uputstvo · Kafeterija Mlin
 
-Sadržaj se menja na dva načina:
-1. **Admin panel** (za klijenta i za svakodnevne izmene): https://cheef30.github.io/kafeterija-mlin/admin/
-2. **Ručno**, u fajlovima u folderu `data/` (za Stefana).
+Sajt je PHP sajt bez baze, na hostingu klijenta (webhostingsrbija.rs, paket **Standard** ili jači, PHP 8). Ceo sadržaj (tekstovi, cene, proizvodi, meni) je u JSON fajlovima u folderu `podaci/` na hostingu, a fotografije u `img/`. Klijent sve menja kroz **admin panel**: `https://mlinkafeterija.rs/admin/`. Izmena je na sajtu odmah po kliku na „Objavi na sajt”.
 
-Oba načina menjaju iste fajlove u repou. Pravilo za sve: vrednost koju još nemamo piše se kao `"TODO"` (ili prazno u adminu). Sajt tada prikazuje „uskoro” i nikad ne izmišlja podatak.
+Pravilo za sav sadržaj: vrednost koju još nemamo piše se kao `"TODO"` (u adminu: prazno polje). Sajt tada prikazuje „uskoro” i nikad ne izmišlja podatak.
 
 ---
 
-## Admin panel
+## 1. Postavljanje na hosting (Stefan, jednom)
 
-### Šta može
+1. Klijent kupi hosting (Standard ili jači, sa PHP-om) i domen `mlinkafeterija.rs` i da pristup panelu.
+2. Na računaru: `npm run paket`. Nastaju:
+   - `paket/mlin-prva-instalacija.zip`: ceo sajt sa sadržajem;
+   - `paket/KLJUC-ZA-PODESAVANJE.txt`: jednokratni ključ za prvo podešavanje admina.
+   Ako domen nije `mlinkafeterija.rs`: `SAJT_URL=https://drugi-domen.rs npm run paket`.
+3. U panelu hostinga, File Manager → `public_html`: otpremite `mlin-prva-instalacija.zip` i raspakujte ga **u** `public_html` (tako da su `index.php`, `.htaccess`, `admin/`, `app/`, `podaci/`, `img/` direktno u `public_html`). Obrišite ZIP posle raspakivanja.
+4. Proverite da je uključen besplatan SSL (Let's Encrypt). `.htaccess` sam prebacuje na `https://` i bez `www`.
+5. Otvorite `https://mlinkafeterija.rs/admin/`. Pojaviće se „Prvo podešavanje”: upišite ključ iz `KLJUC-ZA-PODESAVANJE.txt`, ime, korisničko ime i lozinku za klijenta (ili neka klijent to uradi sam). Ključ posle toga više ne važi i sam se briše sa servera.
+6. Proverite: početna, `/meni/`, `/shop/`, jedan proizvod, `/sitemap.xml`. Adrese `/podaci/shop.json` i `/app/config.php` moraju da vrate „403 Forbidden”.
+7. Google Search Console: dodajte domen i prijavite `https://mlinkafeterija.rs/sitemap.xml`.
+
+Pre kupovine je dobro da klijent pita podršku: „Da li Standard paket podržava PHP 8 sa upisom fajlova iz PHP-a i .htaccess?” (LiteSpeed/Apache: da).
+
+## 2. Admin panel (klijent)
+
 | Odeljak | Šta se menja |
 |---|---|
 | Slike | otpremanje fotografija, kategorija (gde se pojavljuje), lokacija, opis (alt), tačka fokusa, redosled, brisanje |
-| Proizvodi | dodavanje, izmena, dupliranje, brisanje, redosled; naziv, opisi, cena i akcijska cena, veličine, boje, detalji (materijal, zapremina…), dostupnost, zaliha, šifra, fotografije, vidljivost, istaknuto, limitirano |
+| Proizvodi | dodavanje, izmena, dupliranje, brisanje, redosled; naziv, opisi, cena, „cena važi za” (npr. 250 g), akcijska cena, veličine, boje, detalji, dostupnost, zaliha, šifra, fotografije, vidljivost, istaknuto, limitirano |
 | Meni i cene | stavke i cene po lokaciji, kategorije menija |
 | Lokacije i radno vreme | radno vreme (i za Google), opis, oznaka, adresa, link ka recenzijama |
-| Novosti i izdvajamo | What's New i dve kartice „Izdvajamo” |
-| Podešavanja | mejl, telefon, Instagram, kategorije proizvoda |
+| Novosti i izdvajamo | What's New i kartice „Izdvajamo” |
+| Podešavanja | mejl, telefon, Instagram, kategorije proizvoda, **nalog i lozinka, korisnici, istorija izmena sa vraćanjem, backup** |
 
-### Kako radi
-- Sve izmene su prvo **nacrt** (žuta traka na vrhu pokazuje koliko ih ima).
-- **Objavi na sajt** šalje sve izmene odjednom u repo (jedan commit na `main`). GitHub zatim gradi sajt i on je živ za oko 1 minut.
+Kako radi:
+- Sve izmene su prvo **nacrt** (traka na vrhu pokazuje koliko ih ima). **Objavi na sajt** šalje slike i sve izmene odjednom i one su odmah na sajtu. **Odbaci** vraća nacrt na stanje sa sajta.
 - Pre objave admin traži opis (alt) za svaku sliku i lokaciju gde je obavezna.
-- Fotografije se obrađuju u browseru: ispravna rotacija, širine 480 do 2400 px, WebP + JPG, bez GPS i drugih podataka iz telefona.
-- Ako je neko u međuvremenu menjao isti deo (npr. Stefan ručno), admin to prijavi umesto da prepiše tuđu izmenu.
+- Fotografije se obrađuju u browseru: ispravna rotacija, više širina, WebP + JPG, bez GPS i drugih podataka iz telefona.
+- Ako su dve osobe istovremeno menjale isti deo, admin to javi umesto da prepiše tuđu izmenu.
+- **Istorija:** za svaki deo sajta čuva se poslednjih 30 verzija (Podešavanja → Istorija izmena → izaberite deo → „Vrati ovu”).
+- **Backup:** Podešavanja → „Preuzmi backup” daje ZIP sa svim sadržajem i fotografijama. Preporuka: jednom mesečno.
 
 ### Kategorije slika (gde se slika pojavljuje)
 | Kategorija | Gde | Koliko se prikazuje |
@@ -42,146 +55,36 @@ Oba načina menjaju iste fajlove u repou. Pravilo za sve: vrednost koju još nem
 
 Redosled menjate u prozoru slike („Postavi kao prvu”, „Napred”, „Nazad”).
 
-### Pristupni ključ (Stefan pravi jednom po osobi)
-1. Otvorite (prijavljeni kao cheef30) unapred popunjen link: https://github.com/settings/personal-access-tokens/new?name=Mlin+admin&description=Admin+panel+Kafeterija+Mlin&target_name=cheef30&expires_in=365&contents=write&actions=read
-   Ručno: GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
-2. Ime: „Mlin admin Borislav”. Trajanje: 1 godina (upišite podsetnik za obnovu).
-3. Repository access: **Only select repositories** → `cheef30/kafeterija-mlin`.
-4. Permissions → Repository permissions: **Contents: Read and write**, **Actions: Read-only** (Metadata se uključi sama).
-5. Generate token, kopirajte ga i pošaljite klijentu privatno (ne u grupni chat). Klijent ga unese jednom na svakom uređaju.
+## 3. Bezbednost admina
+- Prijava korisničkim imenom i lozinkom (bar 10 znakova). Lozinke se čuvaju šifrovano (`password_hash`) u `podaci/korisnici.php`, ne mogu da se pročitaju.
+- Posle 5 pogrešnih pokušaja sa iste adrese (ili 20 za isto korisničko ime) prijava je blokirana 15 minuta.
+- Sesija: HttpOnly + Secure + SameSite=Strict kolačić, odjava posle 8 sati neaktivnosti.
+- Svaki upis traži CSRF token i mora da dolazi sa istog domena. Upisuju se samo poznati fajlovi i samo ispravan JSON; otpremljena slika mora da bude prava JPEG/WebP/AVIF slika sa ispravnim imenom.
+- `app/` i `podaci/` nisu dostupni preko weba (`.htaccess`).
 
-Opoziv pristupa: obrišite token na GitHub-u. Kad token istekne, admin javlja „Ključ nije ispravan ili je istekao”, pa napravite novi.
+**Zaboravljena lozinka:** drugi korisnik admina pravi nov nalog u Podešavanjima. Ako je klijent jedini korisnik: `npm run kljuc`, pa na hostingu obrišite `podaci/korisnici.php`, otpremite `paket/setup.php` u `podaci/` i otvorite `/admin/` (prvo podešavanje sa novim ključem). Sadržaj sajta se ne menja.
 
-### Važno za Stefana
-- Admin piše direktno na `main`. Pre ručnog rada uvek `git pull`.
-- Admin koristi automatsku objavu (GitHub Actions, uključena). Posle „Objavi na sajt” admin prati gradnju i javi kad je sajt osvežen.
+## 4. Dorade koda (Stefan)
+1. Izmene u kodu (`sajt/`, `src/`), pa lokalna provera: `npm run dev` → http://127.0.0.1:4391/ (treba PHP 8 na računaru: `winget install PHP.PHP.8.3`).
+2. `npm run paket` → `paket/mlin-azuriranje.zip`.
+3. Na hostingu raspakujte `mlin-azuriranje.zip` u `public_html` i potvrdite zamenu fajlova. Ovaj ZIP **nema** `podaci/`, pa sadržaj koji je klijent menjao ostaje netaknut.
+4. Za lokalni rad sa pravim sadržajem: u adminu „Preuzmi backup” i sadržaj `podaci/` iz ZIP-a kopirajte u `data/`.
 
----
+### Gde je šta
+| Putanja | Šta je |
+|---|---|
+| `sajt/index.php` | rute (/, /meni/, /shop/, /shop/proizvod/, /sitemap.xml, 404) |
+| `sajt/app/lib.php` | podaci, slike, cene, linkovi |
+| `sajt/app/sabloni/` | šabloni strana (okvir, početna, meni, shop, proizvod, 404) |
+| `sajt/admin/api.php` | API admina (prijava, čuvanje, slike, istorija, backup, korisnici) |
+| `src/admin/` | admin panel (Preact, gradi se u `admin/app.js`) |
+| `src/styles/global.css`, `src/scripts/site.ts` | stilovi i JS sajta |
+| `src/lib/wordmark.mjs` | logo МЛИН (SVG) |
+| `data/` | početni sadržaj, ide samo u prvu instalaciju |
+| `public/` | fotografije, fontovi, favicon, og-image |
 
-## Ručne izmene u fajlovima (za Stefana)
-Sve ispod može i kroz admin panel; ovo je za rad direktno u kodu.
-
-## Radno vreme
-Fajl: `data/lokacije.json`, polje `radnoVreme` (tekst koji se prikazuje) i `openingHoursSchema` (za Google, format schema.org).
-
-```json
-"radnoVreme": "Pon do pet 07:30 do 22:00 · Sub i ned 09:00 do 22:00",
-"openingHoursSchema": ["Mo-Fr 07:30-22:00", "Sa-Su 09:00-22:00"]
-```
-Napomena: u tekstu za sajt koristite „do”, ne dugu crtu.
-
-## Cena u meniju
-Fajlovi: `data/meni-vozdovac.json`, `data/meni-novi-beograd.json`, `data/meni-terazije.json`.
-Cena je broj u dinarima (bez „RSD”, sajt ga dodaje sam):
-```json
-{ "naziv": "Cappuccino", "opis": "", "cena": 260 }
-```
-Čim bar jedna stavka na lokaciji ima cenu, natpis „Cene uskoro” nestaje za tu lokaciju.
-
-## Nova stavka ili kategorija u meniju
-Dodajte objekat u niz `stavke` odgovarajuće kategorije. Nova kategorija:
-```json
-{ "naziv": "Smoothies & Shakes", "stavke": [ { "naziv": "Banana shake", "opis": "", "cena": "TODO" } ] }
-```
-Kategorija bez stavki prikazuje „Stavke uskoro”.
-
-## Nova single origin kafa
-Fajl: `data/kafe.json`. Dok je prazan (`[]`), sajt prikazuje tablu „Nove kafe stižu uskoro”.
-```json
-[
-  {
-    "naziv": "Etiopija Yirgacheffe",
-    "zemlja": "Etiopija",
-    "region": "Yirgacheffe",
-    "obrada": "Washed",
-    "note": ["jasmin", "bergamot", "breskva"],
-    "dostupnoNa": ["Voždovac", "Novi Beograd"]
-  }
-]
-```
-Mlin blend (Costa Rica, Honduras, Guatemala, Colombia, Cameroon, Brasil Cerrado) čeka potvrdu u `data/mlin-blend.json` i ne prikazuje se.
-
-## Novost
-Fajl: `data/novosti.json`. Na početnoj se prikazuju 3 najnovije (po datumu).
-```json
-{
-  "datum": "2026-12-01",
-  "naslov": "Zimske čarolije",
-  "tekst": "Jedna do dve rečenice.",
-  "slika": "flatlay",
-  "link": "meni#vozdovac"
-}
-```
-`slika` je `id` iz `data/slike.json` (može i `null`). `link` je opcionalan.
-
-## Proizvod u Shop-u
-Fajl: `data/shop.json`. Kategorije su u nizu `kategorije`, proizvodi u nizu `proizvodi` (redosled = redosled na sajtu). Svaki objavljen proizvod dobija svoju stranu `/shop/{id}/`.
-```json
-{
-  "id": "ceger-natur",
-  "sku": "",
-  "naziv": "Ceger МЛИН natur",
-  "opis": "Kratak opis za karticu.",
-  "opisDugi": "Duži opis za stranu proizvoda.
-
-Prazan red pravi novi pasus.",
-  "kategorija": "cegeri",
-  "cena": 1500,
-  "akcijskaCena": 1200,
-  "velicine": ["Jedna veličina"],
-  "boje": ["natur"],
-  "detalji": [{ "naziv": "Materijal", "vrednost": "Pamuk 100%" }],
-  "dostupnost": "na-stanju",
-  "zaliha": 20,
-  "limitirano": false,
-  "sezona": "",
-  "istaknuto": true,
-  "objavljeno": true,
-  "slike": ["id-slike-1", "id-slike-2"]
-}
-```
-- `cena`: broj u dinarima ili `null` (Cena uskoro). `akcijskaCena`: broj ili `null`.
-- `dostupnost`: `""` (ne prikazuje se), `na-stanju`, `po-porudzbini`, `rasprodato`.
-- `zaliha` se ne prikazuje na sajtu. `objavljeno: false` sakriva proizvod.
-- `slike`: ID-jevi iz `data/slike.json`, prva je glavna.
-
-## Instagram
-Fajl: `data/kontakt.json`, polje `instagram`, samo handle bez @:
-```json
-"instagram": "mlinkafeterija"
-```
-Tada se u futeru pojavljuje link, a u Shop-u dugme „Piši nam na Instagramu” (DM).
-
-## Recenzije
-Fajl: `data/recenzije.json`. Dok je prazan, sekcija se ne prikazuje. Unosite samo prave recenzije sa Google-a:
-```json
-[{ "tekst": "…", "ime": "Ana M.", "lokacija": "Voždovac", "ocena": 5, "izvor": "Google", "datum": "2026-10-02" }]
-```
-Link „Sve recenzije na Google-u” se pojavljuje kad u `data/lokacije.json` upišete `googleRecenzijeUrl`.
-
-## Nova fotografija
-Najlakše kroz admin panel (Slike → Dodaj slike). Ručno, sa računara:
-1. Sačuvajte original u `slike/` (taj folder ne ide na GitHub).
-2. Dodajte red u `scripts/images.config.mjs` (`id`, `src`, `alt` na srpskom, po želji `crop` i `tone: 'telefon'`).
-3. Pokrenite `npm run images`. Skripta uklanja EXIF/GPS, pravi AVIF, WebP i JPG i upisuje sliku u `data/slike.json` (kategorija „Biblioteka”).
-4. U adminu ili u `data/slike.json` postavite kategoriju, lokaciju i naslov, pa commit + push.
-
-## Objava
-Objava je automatska: svaki commit na `main` (iz admin panela ili sa računara) pokreće GitHub Actions, koji gradi sajt i objavljuje ga za 1 do 2 minuta.
-```bash
-git pull           # uvek prvo, admin panel piše direktno na main
-git add -A
-git commit -m "Meni: cene za Terazije"
-git push           # sajt se sam objavi, napredak: GitHub → Actions
-```
-
-Rezerva, ako Actions ikad ne radi: `npm run deploy` gradi sajt lokalno i šalje ga na granu `gh-pages`. Tada u podešavanjima Pages izvor treba vratiti na granu `gh-pages` (`gh api -X PUT repos/cheef30/kafeterija-mlin/pages -f build_type=legacy`).
-
-Sajt: https://cheef30.github.io/kafeterija-mlin/
-
-## Lokalno pokretanje
-```bash
-npm install
-npm run dev      # http://localhost:4321/kafeterija-mlin/
-npm run build    # proverava da li sve prolazi pre push-a
-```
+### Nove fotografije sa računara (pre instalacije)
+1. Original u `slike/<folder>/` (folder nije u repou).
+2. Unos u `scripts/images.config.mjs` (id, src, opciono crop, alt).
+3. `npm run images`: uklanja EXIF/GPS, pravi AVIF, WebP i JPG i upisuje sliku u `data/slike.json` (kategorija „Biblioteka”).
+Posle instalacije fotografije dodaje klijent kroz admin.

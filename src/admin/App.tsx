@@ -54,7 +54,7 @@ function Login() {
         </form>
         <button type="button" class="a-link-btn" onClick={() => setPomoc(!pomoc)} aria-expanded={pomoc}>Zaboravljena lozinka</button>
         {pomoc && (
-          <p class="a-hint">Drugi korisnik admina može da vam napravi novi nalog u Podešavanjima. Ako ste jedini korisnik, javite se Stefanu: lozinka se resetuje na hostingu.</p>
+          <p class="a-hint">Drugi korisnik admina može da vam napravi nov nalog u Podešavanjima. Ako ste jedini korisnik, javite se Stefanu: on pravi nov ključ za podešavanje, a sadržaj sajta ostaje.</p>
         )}
       </div>
       <p class="a-login__foot"><a href={SAJT}>Nazad na sajt</a></p>

@@ -3,6 +3,10 @@
 // Sadržaj je u JSON fajlovima u folderu podaci/ i menja se kroz admin panel (/admin/).
 declare(strict_types=1);
 
+// Posetilac nikad ne vidi PHP upozorenja; idu u log hostinga.
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 require_once __DIR__ . '/config.php';
 
 const PODACI = __DIR__ . '/../podaci';

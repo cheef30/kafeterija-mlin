@@ -7,7 +7,8 @@
     "proveri": "tsc --noEmit -p .",
     "images": "node scripts/build-images.mjs",
     "fonts": "python scripts/fonts.py",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "kljuc": "node scripts/kljuc.mjs"
   },
   "type": "module",
   "devDependencies": {

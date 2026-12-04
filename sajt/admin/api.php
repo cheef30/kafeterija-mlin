@@ -12,6 +12,10 @@
 //  - upisuju se samo poznati fajlovi (spisak FAJLOVI), uvek kao ispravan JSON.
 declare(strict_types=1);
 
+// Greške se beleže u log hostinga, nikad ne idu u odgovor (ne otkrivaju putanje i ne kvare JSON).
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 require __DIR__ . '/../app/config.php';
 
 const KOREN = __DIR__ . '/..';
@@ -332,7 +336,9 @@ switch ($akcija) {
             greska(in_array($kod, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 'Slika je prevelika za podešavanja hostinga.' : 'Slika nije stigla na server. Pokušajte ponovo.');
         }
         if ($f['size'] > MAX_SLIKA) greska('Slika je prevelika.');
-        $g = (string) file_get_contents($f['tmp_name'], false, null, 0, 16);
+        $h = @fopen($f['tmp_name'], 'rb');
+        $g = $h ? (string) fread($h, 16) : '';
+        if ($h) fclose($h);
         $ispravna = [
             'jpg' => str_starts_with($g, "\xFF\xD8\xFF"),
             'webp' => substr($g, 0, 4) === 'RIFF' && substr($g, 8, 4) === 'WEBP',

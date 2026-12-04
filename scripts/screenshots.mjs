@@ -3,8 +3,8 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 
-const [base = 'http://localhost:4321/kafeterija-mlin', out = 'screenshots', ...rest] = process.argv.slice(2);
-const pages = rest.length ? rest : ['/', '/meni/', '/shop/', '/404.html'];
+const [base = 'http://127.0.0.1:4391', out = 'screenshots', ...rest] = process.argv.slice(2);
+const pages = rest.length ? rest : ['/', '/meni/', '/shop/', '/404'];
 const widths = [390, 1440];
 await fs.mkdir(out, { recursive: true });
 
