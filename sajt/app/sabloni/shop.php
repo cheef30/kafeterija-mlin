@@ -37,7 +37,7 @@ $dm = instagram_dm();
         <h2 class="product__title"><a class="product__name" href="<?= e($url) ?>"><?= e($p['naziv']) ?></a></h2>
         <p><?= e($p['opis'] ?? '') ?></p>
         <p class="product__price">
-          <?php if ($c['staro']): ?><s class="muted"><?= e($c['staro']) ?></s><?php endif ?> <?= $c['sada'] ? e($c['sada']) . cena_za($p) : 'Cena uskoro' ?>
+          <?php if ($c['staro']): ?><s class="muted"><?= e($c['staro']) ?></s><?php endif ?> <?= $c['sada'] ? e($c['sada']) . cena_za($p) : '' ?>
           <?php if ($dost): ?><span class="product__dost" data-dost="<?= e($p['dostupnost']) ?>"><?= e($dost) ?></span><?php endif ?>
         </p>
         <div class="product__actions">

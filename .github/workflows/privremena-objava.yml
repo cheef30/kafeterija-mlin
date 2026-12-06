@@ -38,7 +38,7 @@ jobs:
       - name: Sadržaj u kod
         run: |
           cp -r sadrzaj/data/. sajt/data/
-          cp -r sadrzaj/public/img/. sajt/public/img/
+          cp -r sadrzaj/public/. sajt/public/
       - uses: actions/setup-node@v4
         with:
           node-version: 22

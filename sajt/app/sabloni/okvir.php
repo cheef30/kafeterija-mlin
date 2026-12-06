@@ -166,7 +166,7 @@ $js = @filemtime(__DIR__ . '/../../js/site.js') ?: 1;
           <div class="foot__loc">
             <h3><?= e($l['naziv']) ?></h3>
             <p><?= e($l['adresa']) ?>, <?= e($l['grad']) ?></p>
-            <p><?= has($l['radnoVreme'] ?? null) ? e($l['radnoVreme']) : 'Radno vreme uskoro' ?></p>
+            <?php if ($rv = radno_vreme($l)): ?><p><?= $rv ?></p><?php endif ?>
             <a class="link ext" href="<?= e(maps_url($l)) ?>" target="_blank" rel="noopener">Mapa<span class="sr-only"> za lokaciju <?= e($l['naziv']) ?> (otvara Google mape)</span></a>
           </div>
           <?php endforeach ?>
@@ -179,8 +179,6 @@ $js = @filemtime(__DIR__ . '/../../js/site.js') ?: 1;
         <a href="tel:<?= e($kontakt['telefonLink'] ?? '') ?>"><?= e($kontakt['telefon'] ?? '') ?></a>
         <?php if ($ig): ?>
         <a href="<?= e($ig) ?>" target="_blank" rel="noopener">Instagram</a>
-        <?php else: ?>
-        <p class="muted">Instagram uskoro</p>
         <?php endif ?>
         <p class="muted" style="margin-top:1rem">Espresso Bike za vaš događaj: pišite nam na mejl.</p>
       </div>

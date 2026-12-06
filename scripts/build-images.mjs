@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import config from './images.config.mjs';
-import { wordmarkSVG } from '../src/lib/wordmark.mjs';
+import { wordmarkSVG, znakSVG } from '../src/lib/wordmark.mjs';
 
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -92,8 +92,9 @@ const colors = { grafit: '#1F1B17', papir: '#EFE7DA', bakar: '#B5714E' };
 for (const [n, c] of Object.entries(colors)) {
   await fs.writeFile(path.join(ASSETS, `mlin-wordmark-${n}.svg`), wordmarkSVG({ color: c }));
 }
-// Favicon: samo okvir sa ručicom i slovom М, na grafitu
-const fav = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#1F1B17"/><g fill="none" stroke="#B5714E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="22" width="52" height="34" rx="5"/><path d="M32 22v-8h17v-7"/><path d="M45 7h8" stroke-width="4.6"/></g><path fill="#EFE7DA" d="M18 49V29h4.6l7.4 11 7.4-11H42v20h-4V36l-6.3 9h-3.4L22 36v13z"/></svg>`;
+// Favicon: originalni sekundarni znak (M u kutiji mlina), bakarni na grafitu
+const fav = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#1F1B17"/>' +
+  znakSVG({ color: '#C98B63' }).replace('<svg ', '<svg x="12" y="6" width="40" height="52" ') + '</svg>';
 await fs.writeFile(path.join(ROOT, 'public', 'favicon.svg'), fav);
 await sharp(Buffer.from(fav)).resize(180).png().toFile(path.join(ROOT, 'public', 'apple-touch-icon.png'));
 await sharp(Buffer.from(fav)).resize(32).png().toFile(path.join(ROOT, 'public', 'favicon-32.png'));

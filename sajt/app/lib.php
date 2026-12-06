@@ -87,6 +87,15 @@ function kontakt(): array
     return podatak('kontakt');
 }
 
+/** Radno vreme kao HTML (svaki red posebno) ili prazno ako nije uneto. */
+function radno_vreme(array $l): string
+{
+    $v = $l['radnoVreme'] ?? null;
+    if (!has($v)) return '';
+    $redovi = array_filter(array_map('trim', preg_split('~\R~u', (string) $v)));
+    return implode('<br>', array_map('e', $redovi));
+}
+
 function maps_url(array $l): string
 {
     return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode("Kafeterija Mlin, {$l['adresa']}, {$l['grad']}");

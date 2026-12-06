@@ -75,7 +75,7 @@ $link = fn (string $l) => str_starts_with($l, '#') ? $l : u('/' . ltrim($l, '/')
           <h3><?= e($l['naziv']) ?></h3>
           <p class="loc__addr"><?= e($l['adresa']) ?>, <?= e($l['grad']) ?></p>
           <p class="loc__desc"><?= e($l['opis']) ?></p>
-          <p class="loc__hours mono muted"><?= has($l['radnoVreme'] ?? null) ? e($l['radnoVreme']) : 'Radno vreme uskoro' ?></p>
+          <?php if ($rv = radno_vreme($l)): ?><p class="loc__hours mono muted"><?= $rv ?></p><?php endif ?>
           <div class="loc__actions">
             <a class="btn btn--sm" href="<?= e(maps_url($l)) ?>" target="_blank" rel="noopener">Otvori u Google mapama<span class="sr-only"> (nova kartica)</span></a>
             <a class="link" href="<?= u('/meni/#' . $l['id']) ?>">Meni ove lokacije<span class="sr-only">: <?= e($l['naziv']) ?></span></a>
@@ -143,7 +143,7 @@ $link = fn (string $l) => str_starts_with($l, '#') ? $l : u('/' . ltrim($l, '/')
             $url = u("/shop/{$k['id']}/"); ?>
         <li class="label">
           <?php if ($img): ?><a class="label__img" href="<?= e($url) ?>" tabindex="-1" aria-hidden="true"><?= pic($img, '(min-width: 1200px) 22vw, (min-width: 700px) 40vw, 90vw', ['alt' => '']) ?></a><?php endif ?>
-          <div class="label__top mono"><span><?= str_contains($k['naziv'], 'Blend') ? 'Blend' : 'Single origin' ?></span><span><?= $c ? e($c . (!empty($k['cenaZa']) ? " / {$k['cenaZa']}" : '')) : 'Cena uskoro' ?></span></div>
+          <div class="label__top mono"><span><?= str_contains($k['naziv'], 'Blend') ? 'Blend' : 'Single origin' ?></span><span><?= $c ? e($c . (!empty($k['cenaZa']) ? " / {$k['cenaZa']}" : '')) : '' ?></span></div>
           <h3><a class="label__name" href="<?= e($url) ?>"><?= e($k['naziv']) ?></a></h3>
           <dl class="mono">
             <?php foreach (array_slice(array_values(array_filter($k['detalji'] ?? [], fn ($d) => !in_array($d['naziv'], $SKRIVENO, true))), 0, 4) as $d): ?>
@@ -209,7 +209,7 @@ $link = fn (string $l) => str_starts_with($l, '#') ? $l : u('/' . ltrim($l, '/')
             <?php if (!empty($p['limitirano'])): ?><span class="stamp"><?= e(($p['sezona'] ?? '') ?: 'Limitirano') ?></span><?php endif ?>
           </a>
           <h3><a class="product__name" href="<?= e($url) ?>"><?= e($p['naziv']) ?></a></h3>
-          <p class="product__price"><?= $cn ? e($cn) . cena_za($p) : 'Cena uskoro' ?></p>
+          <?php if ($cn): ?><p class="product__price"><?= e($cn) . cena_za($p) ?></p><?php endif ?>
           <a class="link" href="<?= e($shopMail($p['naziv'])) ?>">Pošalji upit<span class="sr-only"> za <?= e($p['naziv']) ?></span></a>
         </li>
         <?php endforeach ?>

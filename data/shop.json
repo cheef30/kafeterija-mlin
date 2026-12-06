@@ -1,5 +1,5 @@
 {
-  "_napomena": "Proizvodi u Shop-u. Uređuje se kroz admin panel (/admin/). cena: broj u dinarima ili null (Cena uskoro). cenaZa: na šta se cena odnosi (npr. 250 g). slike: ID-jevi iz data/slike.json, prva je glavna.",
+  "_napomena": "Proizvodi u Shop-u. Uređuje se kroz admin panel (/admin/). cena: broj u dinarima ili null (cena se ne prikazuje). cenaZa: na šta se cena odnosi (npr. 250 g). slike: ID-jevi iz data/slike.json, prva je glavna.",
   "kategorije": [
     {
       "id": "kafa",
@@ -551,7 +551,7 @@
       "id": "ceger",
       "sku": "",
       "naziv": "Ceger МЛИН",
-      "opis": "Platneni ceger sa logom. Fotografija stiže uskoro.",
+      "opis": "Platneni ceger sa logom.",
       "opisDugi": "",
       "kategorija": "cegeri",
       "cena": 800,

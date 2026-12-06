@@ -25,16 +25,18 @@ $n = count($imgs);
       </ul>
       <?php endif ?>
       <?php else: ?>
-      <div class="product__none pdp__none"><?= logo('ceo-uskoro') ?></div>
+      <div class="product__none pdp__none"><?= logo('ceo') ?></div>
       <?php endif ?>
     </div>
 
     <div class="pdp__info">
       <?php if (!empty($p['limitirano'])): ?><span class="stamp pdp__stamp"><?= e(($p['sezona'] ?? '') ?: 'Limitirano') ?></span><?php endif ?>
       <h1><?= e($p['naziv']) ?></h1>
+      <?php if ($c['sada']): ?>
       <p class="pdp__price">
-        <?php if ($c['staro']): ?><s class="muted"><?= e($c['staro']) ?></s><?php endif ?> <span><?= $c['sada'] ? e($c['sada']) : 'Cena uskoro' ?></span><?= $c['sada'] ? cena_za($p) : '' ?>
+        <?php if ($c['staro']): ?><s class="muted"><?= e($c['staro']) ?></s><?php endif ?> <span><?= e($c['sada']) ?></span><?= cena_za($p) ?>
       </p>
+      <?php endif ?>
       <?php if ($dost): ?><p class="product__dost" data-dost="<?= e($p['dostupnost']) ?>"><?= e($dost) ?></p><?php endif ?>
       <?php if (!empty($p['opis'])): ?><p class="lead"><?= e($p['opis']) ?></p><?php endif ?>
       <?php if ($pasusi): ?><div class="prose"><?php foreach ($pasusi as $t): ?><p><?= e($t) ?></p><?php endforeach ?></div><?php endif ?>

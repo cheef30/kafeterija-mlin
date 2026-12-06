@@ -70,7 +70,7 @@ export function ProizvodiStrana() {
                     <span class="a-table__sub">{katNaziv(p.kategorija)}{p.sku ? ` · ${p.sku}` : ''}{p.velicine.length ? ` · ${p.velicine.join(', ')}` : ''}</span>
                   </td>
                   <td class="a-nowrap">
-                    {p.akcijskaCena != null && typeof p.cena === 'number' ? <><s class="a-muted">{dinari(p.cena)}</s><br />{dinari(p.akcijskaCena)}</> : dinari(p.cena) || <span class="a-muted">Cena uskoro</span>}
+                    {p.akcijskaCena != null && typeof p.cena === 'number' ? <><s class="a-muted">{dinari(p.cena)}</s><br />{dinari(p.akcijskaCena)}</> : dinari(p.cena) || <span class="a-muted">bez cene</span>}
                   </td>
                   <td>
                     <span class="a-badges">
@@ -129,7 +129,7 @@ export function ProizvodForma({ id }: { id: string | null }) {
   const sacuvaj = () => {
     const g: Record<string, string> = {};
     if (!p.naziv.trim()) g.naziv = 'Unesite naziv proizvoda.';
-    if (p.cena !== null && (typeof p.cena !== 'number' || p.cena < 0)) g.cena = 'Cena mora biti broj (dinari), ili ostavite prazno za „Cena uskoro”.';
+    if (p.cena !== null && (typeof p.cena !== 'number' || p.cena < 0)) g.cena = 'Cena mora biti broj (dinari), ili ostavite prazno (cena se ne prikazuje).';
     if (p.akcijskaCena !== null && typeof p.cena === 'number' && p.akcijskaCena >= p.cena) g.akcijskaCena = 'Akcijska cena treba da bude manja od redovne.';
     if (p.akcijskaCena !== null && typeof p.cena !== 'number') g.akcijskaCena = 'Prvo unesite redovnu cenu.';
     if (!p.kategorija) g.kategorija = 'Izaberite kategoriju.';
@@ -229,7 +229,7 @@ export function ProizvodForma({ id }: { id: string | null }) {
           </Card>
 
           <Card title="Cena">
-            <Field label="Cena (RSD)" error={greske.cena} hint="Prazno = na sajtu piše „Cena uskoro”.">
+            <Field label="Cena (RSD)" error={greske.cena} hint="Prazno = cena se na sajtu ne prikazuje.">
               {(fid) => <Input id={fid} inputMode="numeric" value={p.cena ?? ''} onValue={(v) => set({ cena: broj(v) })} placeholder="npr. 1200" />}
             </Field>
             <Field label="Cena važi za" hint="Opciono, npr. 250 g, 100 g ili šolja sa tacnom. Na sajtu: 1.900 RSD / 250 g.">
@@ -239,7 +239,7 @@ export function ProizvodForma({ id }: { id: string | null }) {
               {(fid) => <Input id={fid} inputMode="numeric" value={p.akcijskaCena ?? ''} onValue={(v) => set({ akcijskaCena: broj(v) })} />}
             </Field>
             <p class="a-preview-price">
-              Na sajtu: {p.akcijskaCena != null && typeof p.cena === 'number' ? <><s>{dinari(p.cena)}</s> <strong>{dinari(p.akcijskaCena)}</strong></> : <strong>{dinari(p.cena) || 'Cena uskoro'}</strong>}
+              Na sajtu: {p.akcijskaCena != null && typeof p.cena === 'number' ? <><s>{dinari(p.cena)}</s> <strong>{dinari(p.akcijskaCena)}</strong></> : <strong>{dinari(p.cena) || 'bez cene'}</strong>}
               {p.cenaZa && typeof p.cena === 'number' && <> / {p.cenaZa}</>}
             </p>
           </Card>

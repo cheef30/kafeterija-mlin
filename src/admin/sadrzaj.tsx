@@ -26,7 +26,7 @@ export function MeniStrana({ lok }: { lok: string }) {
 
   return (
     <>
-      <PageHead title={`Meni: ${l.naziv}`} desc={<>Stavki: {stavki} · sa cenom: {saCenom}. Stavka bez cene se prikazuje bez cene. Kad nijedna nema cenu, sajt piše „Cene uskoro”.</>}
+      <PageHead title={`Meni: ${l.naziv}`} desc={<>Stavki: {stavki} · sa cenom: {saCenom}. Stavka bez cene se na sajtu prikazuje bez cene.</>}
         actions={<a class="a-btn a-btn--ghost" href={`../meni/#${l.id}`} target="_blank" rel="noopener">Pogledaj na sajtu</a>} />
       <nav class="a-subtabs" aria-label="Lokacija">
         {LOKACIJE.map((x) => <a href={`#/meni/${x.id}`} aria-current={x.id === l.id ? 'page' : undefined}>{x.naziv}</a>)}
@@ -45,7 +45,7 @@ export function MeniStrana({ lok }: { lok: string }) {
             <Field label="Naziv kategorije">{(fid) => <Input id={fid} value={k.naziv} onValue={(v) => set((d) => { d.kategorije[ki].naziv = v; })} />}</Field>
             <Field label="Napomena" hint="Opciono, npr. „Subotom do 15h”.">{(fid) => <Input id={fid} value={k.napomena ?? ''} onValue={(v) => set((d) => { d.kategorije[ki].napomena = v || undefined; })} />}</Field>
           </div>
-          {k.stavke.length === 0 ? <p class="a-muted">Nema stavki. Na sajtu piše „Stavke uskoro”.</p> : (
+          {k.stavke.length === 0 ? <p class="a-muted">Nema stavki. Kategorija bez stavki se ne prikazuje na sajtu.</p> : (
             <div class="a-table-wrap">
               <table class="a-table a-table--edit">
                 <thead><tr><th scope="col">Naziv</th><th scope="col">Opis</th><th scope="col">Cena (RSD)</th><th scope="col"><span class="a-sr">Akcije</span></th></tr></thead>
@@ -100,8 +100,8 @@ export function LokacijeStrana() {
                 <a class="a-hint" href="#/slike">Promeni u Slikama (kategorija „Fotografija lokacije”)</a>
               </div>
               <div class="a-loc__fields">
-                <Field label="Radno vreme" hint="Kako piše na sajtu, npr. „Pon do pet 07:30 do 22:00 · Sub i ned 09:00 do 22:00”. Prazno = „Radno vreme uskoro”.">
-                  {(fid) => <Input id={fid} value={tekst(l.radnoVreme)} onValue={(v) => set(i, { radnoVreme: v || 'TODO' })} />}
+                <Field label="Radno vreme" hint="Kako piše na sajtu; svaki dan ili grupu dana u novi red, npr. „Ponedeljak-petak: 08:00-22:00”. Prazno = ne prikazuje se.">
+                  {(fid) => <TextArea id={fid} rows={3} value={tekst(l.radnoVreme)} onValue={(v) => set(i, { radnoVreme: v.trim() ? v : 'TODO' })} />}
                 </Field>
                 <Field label="Radno vreme za Google (opciono)" hint="Format: Mo-Fr 07:30-22:00, Sa-Su 09:00-22:00. Odvojite zarezom.">
                   {(fid) => <Input id={fid} value={Array.isArray(l.openingHoursSchema) ? l.openingHoursSchema.join(', ') : tekst(l.openingHoursSchema)}

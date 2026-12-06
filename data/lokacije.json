@@ -14,8 +14,10 @@
       "lng": 20.4802
     },
     "slika": "vz-fasada",
-    "radnoVreme": "TODO",
-    "openingHoursSchema": "TODO",
+    "radnoVreme": "Svakog dana: 08:00-23:00",
+    "openingHoursSchema": [
+      "Mo-Su 08:00-23:00"
+    ],
     "googleRecenzijeUrl": "TODO"
   },
   {
@@ -30,8 +32,11 @@
     "koordinate": "TODO",
     "geo": "TODO",
     "slika": "nbg-sank",
-    "radnoVreme": "TODO",
-    "openingHoursSchema": "TODO",
+    "radnoVreme": "Ponedeljak-petak: 08:00-22:00\nSubota: 09:00-17:00\nNedelja: neradni dan",
+    "openingHoursSchema": [
+      "Mo-Fr 08:00-22:00",
+      "Sa 09:00-17:00"
+    ],
     "googleRecenzijeUrl": "TODO"
   },
   {
@@ -49,8 +54,12 @@
       "lng": 20.4611
     },
     "slika": "ter-kiosk",
-    "radnoVreme": "TODO",
-    "openingHoursSchema": "TODO",
+    "radnoVreme": "Ponedeljak-petak: 07:30-21:00\nSubota: 09:00-21:00\nNedelja: 09:00-16:30",
+    "openingHoursSchema": [
+      "Mo-Fr 07:30-21:00",
+      "Sa 09:00-21:00",
+      "Su 09:00-16:30"
+    ],
     "googleRecenzijeUrl": "TODO"
   }
 ]
