@@ -45,7 +45,7 @@ const glavna = imgs[0] ? slika(imgs[0]) : undefined;
           )}
         </>
       ) : (
-        <div class="product__none pdp__none"><Wordmark title="Fotografija uskoro" /></div>
+        <div class="product__none pdp__none"><Wordmark title="" /></div>
       )}
     </div>
 
@@ -53,7 +53,7 @@ const glavna = imgs[0] ? slika(imgs[0]) : undefined;
       {p.limitirano && <span class="stamp pdp__stamp">{p.sezona || 'Limitirano'}</span>}
       <h1>{p.naziv}</h1>
       <p class="pdp__price">
-        {c.staro && <s class="muted">{c.staro}</s>} <span>{c.sada ?? 'Cena uskoro'}</span>{c.sada && p.cenaZa && <span class="product__za"> / {p.cenaZa}</span>}
+        {c.staro && <s class="muted">{c.staro}</s>} <span>{c.sada ?? ''}</span>{c.sada && p.cenaZa && <span class="product__za"> / {p.cenaZa}</span>}
       </p>
       {dost && <p class="product__dost" data-dost={p.dostupnost}>{dost}</p>}
       {p.opis && <p class="lead">{p.opis}</p>}

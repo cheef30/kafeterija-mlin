@@ -15,7 +15,7 @@ const godina = new Date().getFullYear();
             <div class="foot__loc">
               <h3>{l.naziv}</h3>
               <p>{l.adresa}, {l.grad}</p>
-              <p>{has(l.radnoVreme) ? l.radnoVreme : 'Radno vreme uskoro'}</p>
+              {has(l.radnoVreme) && <p>{String(l.radnoVreme).split(/\r?\n/).filter(Boolean).map((r, i) => <>{i > 0 && <br />}{r}</>)}</p>}
               <a class="link ext" href={mapsUrl(l)} target="_blank" rel="noopener">Mapa<span class="sr-only"> za lokaciju {l.naziv} (otvara Google mape)</span></a>
             </div>
           ))}
@@ -26,9 +26,7 @@ const godina = new Date().getFullYear();
         <h2 class="foot__h mono">Kontakt</h2>
         <a href={`mailto:${kontakt.mejl}`}>{kontakt.mejl}</a>
         <a href={`tel:${kontakt.telefonLink}`}>{kontakt.telefon}</a>
-        {instagramUrl
-          ? <a href={instagramUrl} target="_blank" rel="noopener">Instagram</a>
-          : <p class="muted">Instagram uskoro</p>}
+        {instagramUrl && <a href={instagramUrl} target="_blank" rel="noopener">Instagram</a>}
         <p class="muted" style="margin-top:1rem">Espresso Bike za vaš događaj: pišite nam na mejl.</p>
       </div>
     </div>

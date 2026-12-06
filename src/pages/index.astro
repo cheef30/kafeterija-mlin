@@ -107,7 +107,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
             <h3>{l.naziv}</h3>
             <p class="loc__addr">{l.adresa}, {l.grad}</p>
             <p class="loc__desc">{l.opis}</p>
-            <p class="loc__hours mono muted">{has(l.radnoVreme) ? l.radnoVreme : 'Radno vreme uskoro'}</p>
+            {has(l.radnoVreme) && <p class="loc__hours mono muted">{String(l.radnoVreme).split(/\r?\n/).filter(Boolean).map((r, i) => <>{i > 0 && <br />}{r}</>)}</p>}
             <div class="loc__actions">
               <a class="btn btn--sm" href={mapsUrl(l)} target="_blank" rel="noopener">Otvori u Google mapama<span class="sr-only"> (nova kartica)</span></a>
               <a class="link" href={u(`/meni/#${l.id}`)}>Meni ove lokacije<span class="sr-only">: {l.naziv}</span></a>
@@ -174,7 +174,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
             return (
               <li class="label">
                 {img && <a class="label__img" href={u(`/shop/${k.id}/`)} tabindex="-1" aria-hidden="true"><Pic id={img} sizes="(min-width: 1200px) 22vw, (min-width: 700px) 40vw, 90vw" alt="" /></a>}
-                <div class="label__top mono"><span>{k.naziv.includes('Blend') ? 'Blend' : 'Single origin'}</span><span>{cena(k.cena) ? `${cena(k.cena)}${k.cenaZa ? ` / ${k.cenaZa}` : ''}` : 'Cena uskoro'}</span></div>
+                <div class="label__top mono"><span>{k.naziv.includes('Blend') ? 'Blend' : 'Single origin'}</span><span>{cena(k.cena) ? `${cena(k.cena)}${k.cenaZa ? ` / ${k.cenaZa}` : ''}` : ''}</span></div>
                 <h3><a class="label__name" href={u(`/shop/${k.id}/`)}>{k.naziv}</a></h3>
                 <dl class="mono">
                   {k.detalji.filter((d) => !SKRIVENO.includes(d.naziv) && d.naziv !== 'Karakter').slice(0, 4).map((d) => <><dt>{d.naziv}</dt><dd>{d.vrednost}</dd></>)}
@@ -238,7 +238,7 @@ const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math
                 {p.limitirano && <span class="stamp">{p.sezona || 'Limitirano'}</span>}
               </a>
               <h3><a class="product__name" href={u(`/shop/${p.id}/`)}>{p.naziv}</a></h3>
-              <p class="product__price">{cena(p.akcijskaCena ?? p.cena) ?? 'Cena uskoro'}{cena(p.cena) && p.cenaZa && <span class="product__za"> / {p.cenaZa}</span>}</p>
+              {cena(p.akcijskaCena ?? p.cena) && <p class="product__price">{cena(p.akcijskaCena ?? p.cena)}{p.cenaZa && <span class="product__za"> / {p.cenaZa}</span>}</p>}
               <a class="link" href={shopMail(p.naziv)}>Pošalji upit<span class="sr-only"> za {p.naziv}</span></a>
             </li>
           );

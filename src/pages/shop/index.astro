@@ -48,7 +48,7 @@ const filteri = [
             <h2 class="product__title"><a class="product__name" href={u(`/shop/${p.id}/`)}>{p.naziv}</a></h2>
             <p>{p.opis}</p>
             <p class="product__price">
-              {c.staro && <s class="muted">{c.staro}</s>} {c.sada ?? 'Cena uskoro'}{c.sada && p.cenaZa && <span class="product__za"> / {p.cenaZa}</span>}
+              {c.staro && <s class="muted">{c.staro}</s>} {c.sada ?? ''}{c.sada && p.cenaZa && <span class="product__za"> / {p.cenaZa}</span>}
               {dost && <span class="product__dost" data-dost={p.dostupnost}>{dost}</span>}
             </p>
             <div class="product__actions">

@@ -1,103 +1,56 @@
-// Logo МЛИН, iscrtan po originalu sa šolja i kesa kafe (štampa klijenta).
-// Okvir je kutija ručnog mlina sa zaobljenim uglovima. Ručica izlazi iz sredine gornje ivice,
-// ide udesno pa gore i završava se kratkom drškom. Ispod okvira stoji „КАФЕТЕРИЈА” masnim verzalom.
-// Koordinate: visina slova 100 jedinica, slova počinju na x = 0.
+// Logo МЛИН: ORIGINALNE vektorske putanje iz logo paketa klijenta (MLIN Logo pack: MLIN_FINAL.pdf i MLIN_MARK_FINAL.pdf).
+// Ne crtati ponovo i ne menjati oblike: klijent traži tačan original.
+// Svaka putanja: [pomeraj "x,y" (PDF koordinate, y obrnut), d].
 
-const LETTERS = [
-  // М: spoljne noge uspravne, srednji „V” se spušta do oko 3/4 visine
-  'M0 100V0h22l25 50 25-50h22v100H75V36L54 78H40L19 36v64z',
-  // Л: leva noga koso, desna uspravno
-  'M118 100L151 0h49v100h-19V18h-16l-27 82z',
-  // И
-  'M224 0h19v62L294 0h20v100h-19V38L244 100h-20z',
-  // Н
-  'M338 0h19v41h42V0h19v100h-19V58h-42v42h-19z',
+// Primarni logo, redom: М, Л, И, Н (0-3), okvir (4), КАФЕТЕРИЈА (5-14), ručica (15)
+const PRIMARNI = [
+  ["292.0346,265.49375", "M0 0H-18.876C-20.42 0-21.854-.797-22.669-2.109L-46.191-39.946C-47.939-42.757-52.031-42.757-53.779-39.946L-77.298-2.109C-78.114-.797-79.548 0-81.092 0H-99.968C-102.435 0-104.435-2-104.435-4.467V-104.431C-104.435-106.898-102.435-108.898-99.968-108.898H-85.41C-82.943-108.898-80.943-106.898-80.943-104.431V-53.171C-80.943-48.738-75.184-47.012-72.745-50.713L-50.605-84.318H-49.985L-27.535-50.244C-25.097-46.543-19.338-48.27-19.338-52.702V-104.431C-19.338-106.898-17.338-108.898-14.871-108.898H0C2.467-108.898 4.467-106.898 4.467-104.431V-4.467C4.467-2 2.467 0 0 0"],
+  ["379.6037,268.29685", "M0 0C-.68 1.693-2.321 2.803-4.146 2.803H-19.264C-21.088 2.803-22.729 1.693-23.409 0L-63.848-100.741C-65.026-103.676-62.865-106.872-59.702-106.872H-43.593C-41.726-106.872-40.055-105.711-39.405-103.96L-16.203-41.459C-14.761-37.576-9.268-37.576-7.827-41.459L15.373-103.96C16.023-105.711 17.694-106.872 19.561-106.872H36.293C39.456-106.872 41.617-103.676 40.439-100.741Z"],
+  ["531.5964,265.49375", "M0 0H-15.41C-16.805 0-18.12-.652-18.965-1.762L-60.628-56.507C-63.218-59.911-68.65-58.079-68.65-53.802V-4.467C-68.65-2-70.65 0-73.117 0H-87.83C-90.297 0-92.297-2-92.297-4.467V-104.431C-92.297-106.898-90.297-108.898-87.83-108.898H-74.132C-72.737-108.898-71.423-108.247-70.578-107.138L-27.201-50.199C-24.609-46.798-19.18-48.63-19.18-52.906V-104.431C-19.18-106.898-17.18-108.898-14.713-108.898H0C2.467-108.898 4.467-106.898 4.467-104.431V-4.467C4.467-2 2.467 0 0 0"],
+  ["649.8232,265.49375", "M0 0H-15.026C-17.493 0-19.493-2-19.493-4.467V-38.625C-19.493-41.092-21.493-43.092-23.96-43.092H-59.206C-61.673-43.092-63.673-41.092-63.673-38.625V-4.467C-63.673-2-65.673 0-68.14 0H-83.166C-85.633 0-87.633-2-87.633-4.467V-104.431C-87.633-106.898-85.633-108.898-83.166-108.898H-68.14C-65.673-108.898-63.673-106.898-63.673-104.431V-69.65C-63.673-67.182-61.673-65.182-59.206-65.182H-23.96C-21.493-65.182-19.493-67.182-19.493-69.65V-104.431C-19.493-106.898-17.493-108.898-15.026-108.898H0C2.467-108.898 4.467-106.898 4.467-104.431V-4.467C4.467-2 2.467 0 0 0"],
+  ["687.8119,409.01655", "M0 0C0-1.005-.85-1.855-1.855-1.855H-531.879C-532.884-1.855-533.734-1.005-533.734 0V177.37C-533.734 178.375-532.884 179.225-531.879 179.225H-1.855C-.85 179.225 0 178.375 0 177.37ZM-1.855 195.473H-531.879C-541.861 195.473-549.982 187.352-549.982 177.37V0C-549.982-9.982-541.861-18.103-531.879-18.103H-1.855C8.128-18.103 16.248-9.982 16.248 0V177.37C16.248 187.352 8.128 195.473-1.855 195.473"],
+  ["246.1721,442.57606", "M0 0H-7.582L-19.159-12.473V0H-25.437V-28.535H-19.159V-19.813L-15.857-16.388-7.012-28.535H.529L-11.618-12.107Z"],
+  ["271.5179,459.1668", "M0 0 3.791 9.254 7.582 0ZM.978 16.794-11.252-11.944H-4.852L-2.243-5.544H9.824L12.433-11.944H18.996L6.766 16.794Z"],
+  ["325.8463,463.57075", "M0 0V13.902C4.607 13.902 7.663 11.17 7.663 6.971 7.663 2.691 4.607 0 0 0M-6.278 0C-10.884 0-13.982 2.691-13.982 6.971-13.982 11.17-10.884 13.902-6.278 13.902ZM0 19.486V22.095H-6.278V19.486C-15.042 19.486-20.423 14.227-20.423 7.094-20.423-.121-15.082-5.584-6.278-5.584V-8.682H0V-5.584C8.805-5.584 14.145-.121 14.145 7.053 14.145 14.227 8.723 19.486 0 19.486"],
+  ["363.5828,459.5349", "M0 0H13.452V5.586H0V11.373H15.286V16.959H-6.238V-11.576H15.49V-5.992H0Z"],
+  ["394.839,448.36506", "M0 0H8.682V-22.746H14.96V0H23.643V5.789H0Z"],
+  ["441.7506,459.5349", "M0 0H13.451V5.586H0V11.373H15.286V16.959H-6.238V-11.576H15.49V-5.992H0Z"],
+  ["486.2961,456.96583", "M0 0H-4.973V8.722H-.122C3.016 8.722 4.973 7.216 4.973 4.402 4.973 1.875 3.138 0 0 0M.407 14.39H-11.252V-14.145H-4.973V-5.586H-.204C6.196-5.586 11.332-2.161 11.332 4.444 11.332 10.354 7.215 14.39 .407 14.39"],
+  ["520.6914,461.28816", "M0 0V18.712H-6.197V-9.823H-.287L12.187 8.887V-9.823H18.384V18.712H12.555Z"],
+  ["568.2945,460.96183", "M0 0C0-3.301-1.469-4.728-3.833-4.728-5.831-4.728-7.421-3.668-9.051-1.875L-13.005-6.276C-11.049-8.601-8.113-10.557-3.67-10.557-.571-10.557 1.996-9.659 3.749-7.908 5.461-6.195 6.44-3.668 6.44-.285V18.386H0Z"],
+  ["602.1605,459.1668", "M0 0 3.791 9.254 7.582 0ZM6.766 16.794H.977L-11.251-11.944H-4.852L-2.243-5.544H9.823L12.432-11.944H18.995Z"],
+  ["618.8482,123.02692", "M0 0H-37.662C-41.422 0-44.481-3.06-44.481-6.821V-11.234C-44.481-14.994-41.422-18.053-37.662-18.053H-27.857V-39.511H-199.33C-203.234-39.511-206.411-42.57-206.411-46.33V-50.743C-206.411-50.985-206.398-51.227-206.371-51.468-206.448-51.875-206.486-52.265-206.486-52.649V-96.379C-206.486-100.14-203.427-103.2-199.666-103.2H-195.252C-191.492-103.2-188.433-100.14-188.433-96.379V-57.564H-21.784C-21.539-57.597-21.292-57.621-21.038-57.621H-16.625C-12.865-57.621-9.804-54.561-9.804-50.8V-18.053H0C3.76-18.053 6.819-14.994 6.819-11.234V-6.821C6.819-3.06 3.76 0 0 0"],
 ];
-const LETTERS_W = 418;
+// Sekundarni znak (M u kutiji mlina), za favicon i ikone
+const ZNAK = [
+  ["355.3362,255.68744", "M0 0C1.679 2.701 4.633 4.343 7.813 4.343H46.687C51.769 4.343 55.888 .224 55.888-4.857V-210.731C55.888-215.812 51.769-219.931 46.687-219.931H16.061C10.98-219.931 6.861-215.812 6.861-210.731V-104.197C6.861-95.068-4.999-91.512-10.022-99.135L-56.257-169.309H-57.534L-103.131-100.1C-108.153-92.477-120.014-96.033-120.014-105.162V-210.731C-120.014-215.812-124.133-219.931-129.214-219.931H-159.195C-164.276-219.931-168.396-215.812-168.396-210.731V-4.857C-168.396 .224-164.276 4.343-159.195 4.343H-120.322C-117.142 4.343-114.187 2.701-112.508 0L-64.07-77.925C-60.471-83.715-52.043-83.715-48.443-77.925ZM-32.599 112.476H74.039C74.568 112.405 75.1 112.354 75.647 112.354H85.16C93.266 112.354 99.864 118.95 99.864 127.058V164.618 165.695H120.998C129.105 165.695 135.699 172.289 135.699 180.395V189.907C135.699 198.016 129.105 204.612 120.998 204.612H39.812C31.706 204.612 25.112 198.016 25.112 189.907V180.395C25.112 172.289 31.706 165.695 39.812 165.695H60.947V164.618 151.393H-32.599-65.045-66.55V151.246C-74.252 150.506-80.309 144.302-80.309 136.693V127.18C-80.309 126.659-80.281 126.137-80.222 125.618-80.389 124.74-80.471 123.9-80.471 123.072V84.067H-219.764C-233.031 84.067-243.786 73.312-243.786 60.045V-267.369C-243.786-280.636-233.031-291.391-219.764-291.391H107.65C120.917-291.391 131.671-280.636 131.671-267.369V60.045C131.671 73.312 120.917 84.067 107.65 84.067H-41.554V112.476Z"],
+];
 
-// Okvir (kutija mlina): odnos širine i visine kao na originalu
-const STROKE = 10;
-const FRAME = { x: -45, y: -43, w: 508, h: 186, r: 14 };
-// Ručica: osovina na sredini okvira, krak do 83 % širine, drška na vrhu
-const PIVOT_X = FRAME.x + FRAME.w * 0.5;
-const ARM_Y = FRAME.y - 46;
-const ARM_END = FRAME.x + FRAME.w * 0.83;
-const KNOB_Y = ARM_Y - 30;
-
-// „КАФЕТЕРИЈА”: verzal, visina 22 (pre skaliranja), debela linija
-const TAG_GLYPHS = {
-  К: { w: 15, d: 'M2 0V22M2 12L14 0M6 8.5L15 22' },
-  А: { w: 17, d: 'M0.5 22L8.5 0L16.5 22M3.8 13.5H13.2' },
-  Ф: { w: 20, d: 'M10 0V22M10 4.5C-1.5 4.5 -1.5 17.5 10 17.5C21.5 17.5 21.5 4.5 10 4.5' },
-  Е: { w: 13, d: 'M13 0H2V22H13M2 11H11.5' },
-  Т: { w: 15, d: 'M0 0H15M7.5 0V22' },
-  Р: { w: 14, d: 'M2 22V0H8C15.5 0 15.5 12.5 8 12.5H2' },
-  И: { w: 15, d: 'M2 0V22L13 0V22' },
-  Ј: { w: 12, d: 'M10 0V15C10 23 1 23 0.5 16.5' },
-};
-const TAG = 'КАФЕТЕРИЈА';
-const TAG_SCALE = 1.2;
-const TAG_W = FRAME.w * 0.72;
-const TAG_Y = FRAME.y + FRAME.h + STROKE / 2 + 22;
-const TAG_H = 22 * TAG_SCALE;
-
-function tagline() {
-  const glyphs = [...TAG].map((c) => TAG_GLYPHS[c]);
-  const total = glyphs.reduce((s, g) => s + g.w * TAG_SCALE, 0);
-  const gap = (TAG_W - total) / (glyphs.length - 1);
-  let x = LETTERS_W / 2 - TAG_W / 2;
-  return glyphs
-    .map((g) => {
-      const p = `<path transform="translate(${x.toFixed(2)} ${TAG_Y}) scale(${TAG_SCALE})" d="${g.d}"/>`;
-      x += g.w * TAG_SCALE + gap;
-      return p;
-    })
-    .join('');
-}
-
-const letters = (color) =>
-  `<g fill="${color}" stroke="${color}" stroke-width="1.2" stroke-linejoin="round">${LETTERS.map((d) => `<path d="${d}"/>`).join('')}</g>`;
-const tag = (color) =>
-  `<g fill="none" stroke="${color}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">${tagline()}</g>`;
+const putanja = ([t, d]) => '<path transform="matrix(1,0,0,-1,' + t + ')" d="' + d + '"/>';
+const SLOVA = PRIMARNI.slice(0, 4);
+const OKVIR = PRIMARNI[4];
+const NATPIS = PRIMARNI.slice(5, 15);
+const RUCICA = PRIMARNI[15];
+const aria = (title) => (title ? 'role="img" aria-label="' + title + '"' : 'aria-hidden="true" focusable="false"');
 
 /**
  * @param {object} o
  * @param {string} [o.color] boja (podrazumevano currentColor)
  * @param {boolean} [o.tagline] da li ide „КАФЕТЕРИЈА” ispod
- * @param {string} [o.title] pristupačni naziv
+ * @param {string} [o.title] pristupačni naziv; prazno = dekorativno (aria-hidden)
  * @param {string} [o.className]
- * @param {boolean} [o.crank] da li ručica dobija klase za animaciju
- * @param {boolean} [o.frame] false = samo slova (bez okvira i ručice)
+ * @param {boolean} [o.frame] false = samo slova МЛИН
  */
-export function wordmarkSVG({ color = 'currentColor', tagline: withTag = true, title = 'Kafeterija Mlin', className = '', crank = false, frame = true } = {}) {
-  const aria = title ? `role="img" aria-label="${title}"` : 'aria-hidden="true" focusable="false"';
-  const head = (vb) =>
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="${className}" ${aria} fill="none">` + (title ? `<title>${title}</title>` : '');
-  const pad = 12;
+export function wordmarkSVG({ color = 'currentColor', tagline: saNatpisom = true, title = 'Kafeterija Mlin', className = '', frame = true } = {}) {
+  const delovi = frame ? [...SLOVA, OKVIR, RUCICA, ...(saNatpisom ? NATPIS : [])] : [...SLOVA, ...(saNatpisom ? NATPIS : [])];
+  const vb = frame ? (saNatpisom ? '132 117 578 361' : '132 117 578 316') : (saNatpisom ? '183 261 476 215' : '183 261 476 118');
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '" class="' + className + '" ' + aria(title) + '>' +
+    (title ? '<title>' + title + '</title>' : '') +
+    '<g fill="' + color + '">' + delovi.map(putanja).join('') + '</g></svg>';
+}
 
-  if (!frame) {
-    const maxY = withTag ? TAG_Y + TAG_H + pad : 100 + pad;
-    return head(`${-pad} ${-pad} ${LETTERS_W + 2 * pad} ${maxY + pad}`) + letters(color) + (withTag ? tag(color) : '') + `</svg>`;
-  }
-
-  const minX = FRAME.x - STROKE / 2 - pad;
-  const minY = KNOB_Y - 8 - pad;
-  const maxX = FRAME.x + FRAME.w + STROKE / 2 + pad;
-  const maxY = withTag ? TAG_Y + TAG_H + 3 + pad : FRAME.y + FRAME.h + STROKE / 2 + pad;
-  const arm =
-    `<g class="${crank ? 'mlin-crank' : ''}" data-pivot="${PIVOT_X}">` +
-    `<path d="M${PIVOT_X} ${ARM_Y}H${ARM_END}V${KNOB_Y}"/>` +
-    `<path class="${crank ? 'mlin-knob' : ''}" d="M${ARM_END - 19} ${KNOB_Y}H${ARM_END + 19}" stroke-width="15"/>` +
-    `</g>`;
-  return (
-    head(`${minX} ${minY} ${maxX - minX} ${maxY - minY}`) +
-    letters(color) +
-    `<g stroke="${color}" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round">` +
-    `<rect x="${FRAME.x}" y="${FRAME.y}" width="${FRAME.w}" height="${FRAME.h}" rx="${FRAME.r}"/>` +
-    `<path d="M${PIVOT_X} ${FRAME.y}V${ARM_Y}"/>` +
-    arm +
-    `</g>` +
-    (withTag ? tag(color) : '') +
-    `</svg>`
-  );
+/** Sekundarni znak (M u kutiji mlina). */
+export function znakSVG({ color = 'currentColor', title = '', className = '' } = {}) {
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="106 46 390 506" class="' + className + '" ' + aria(title) + '>' +
+    (title ? '<title>' + title + '</title>' : '') + '<g fill="' + color + '">' + ZNAK.map(putanja).join('') + '</g></svg>';
 }

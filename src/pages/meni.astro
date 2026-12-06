@@ -38,7 +38,7 @@ const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
       <section class="menu-panel" id={`panel-${l.id}`} role="tabpanel" aria-labelledby={`tab-${l.id}`} tabindex="0">
         <nav class="cat-nav" aria-label={`Kategorije: ${l.naziv}`}>
           <ul role="list" class="wrap">
-            {m.kategorije.map((k: any) => <li><a href={`#${l.id}-${slug(k.naziv)}`}>{k.naziv}</a></li>)}
+            {m.kategorije.filter((k: any) => k.stavke.length).map((k: any) => <li><a href={`#${l.id}-${slug(k.naziv)}`}>{k.naziv}</a></li>)}
           </ul>
         </nav>
         <div class="wrap" style="padding-top:2.5rem">
@@ -47,13 +47,12 @@ const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
               <p class="mono muted">{l.lot} · {l.oznaka}</p>
               <h2 style="margin-top:.75rem">{l.naziv}</h2>
               <p style="margin-top:1rem">{l.adresa}, {l.grad} · <a class="link ext" href={mapsUrl(l)} target="_blank" rel="noopener">Mapa<span class="sr-only"> (otvara Google mape)</span></a></p>
-              <p class="mono muted" style="margin-top:.5rem">{has(l.radnoVreme) ? l.radnoVreme : 'Radno vreme uskoro'}</p>
+              {has(l.radnoVreme) && <p class="mono muted" style="margin-top:.5rem">{String(l.radnoVreme).split(/\r?\n/).filter(Boolean).map((r, i) => <>{i > 0 && <br />}{r}</>)}</p>}
             </div>
             {prva('meni-naslovna', l.id) && <div class="menu-loc__img"><Pic id={prva('meni-naslovna', l.id)!.id} sizes="(min-width: 900px) 46vw, 100vw" priority={li === 0} /></div>}
           </div>
-          {bezCena && <p class="notice" role="note">Cene uskoro. Do tada vas barista rado informiše na licu mesta.</p>}
           <div class="cats">
-            {m.kategorije.map((k: any) => (
+            {m.kategorije.filter((k: any) => k.stavke.length).map((k: any) => (
               <section class="cat" id={`${l.id}-${slug(k.naziv)}`} aria-labelledby={`h-${l.id}-${slug(k.naziv)}`}>
                 <h3 id={`h-${l.id}-${slug(k.naziv)}`}>{k.naziv}{k.napomena && <span class="mono">{k.napomena}</span>}</h3>
                 {k.stavke.length > 0 ? (
