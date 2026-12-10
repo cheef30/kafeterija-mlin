@@ -11,6 +11,7 @@ import { Btn, Card, Confirm, Field, Input, Modal, PageHead, TextArea } from './u
 import { SlikeStrana } from './slike';
 import { ProizvodiStrana, ProizvodForma } from './proizvodi';
 import { MeniStrana, LokacijeStrana, NovostiStrana, PodesavanjaStrana } from './sadrzaj';
+import { RecenzijeStrana } from './recenzije';
 
 const LOGO = wordmarkSVG({ tagline: false, title: 'Kafeterija Mlin' });
 
@@ -110,6 +111,7 @@ const NAV = [
   { href: '/meni/vozdovac', label: 'Meni i cene', match: '/meni' },
   { href: '/lokacije', label: 'Lokacije i radno vreme' },
   { href: '/novosti', label: 'Novosti i izdvajamo' },
+  { href: '/recenzije', label: 'Recenzije' },
   { href: '/podesavanja', label: 'Podešavanja' },
 ];
 
@@ -131,6 +133,7 @@ function Shell() {
   else if (route.startsWith('/meni')) strana = <MeniStrana lok={route.split('/')[2] || 'vozdovac'} />;
   else if (route === '/lokacije') strana = <LokacijeStrana />;
   else if (route === '/novosti') strana = <NovostiStrana />;
+  else if (route === '/recenzije') strana = <RecenzijeStrana />;
   else if (route === '/podesavanja') strana = <PodesavanjaStrana korisnik={st.korisnik!.name} onOdjava={() => setOdjavaPitanje(true)} />;
   else strana = <PageHead title="Strana ne postoji" actions={<Btn onClick={() => navigate('/')}>Na pregled</Btn>} />;
 
@@ -261,9 +264,9 @@ function Pregled() {
 
   const lista = [
     { ok: lok.every((l) => !todo(l.radnoVreme)), tekst: `Radno vreme: ${lok.filter((l) => !todo(l.radnoVreme)).length} od ${lok.length} lokacije`, href: '#/lokacije' },
-    { ok: stavke.length > 0 && saCenom === stavke.length, tekst: `Cene u meniju: ${saCenom} od ${stavke.length} stavki`, href: '#/meni/vozdovac' },
     { ok: meniji.every(({ m }) => m?.kategorije.some((k: any) => k.stavke.length)), tekst: `Meniji sa stavkama: ${meniji.filter(({ m }) => m?.kategorije.some((k: any) => k.stavke.length)).length} od 3`, href: '#/meni/novi-beograd' },
     { ok: !todo(kontakt?.instagram), tekst: 'Instagram nalog', href: '#/podesavanja' },
+    { ok: (podaci<any[]>('recenzije') ?? []).length >= 3, tekst: `Recenzije gostiju: ${(podaci<any[]>('recenzije') ?? []).length} (preporuka: 3 do 6)`, href: '#/recenzije' },
     { ok: !!shop && shop.proizvodi.every((p) => typeof p.cena === 'number'), tekst: `Proizvodi sa cenom: ${shop?.proizvodi.filter((p) => typeof p.cena === 'number').length ?? 0} od ${shop?.proizvodi.length ?? 0}`, href: '#/proizvodi' },
     { ok: !!shop && shop.proizvodi.every((p) => p.slike.length > 0), tekst: `Proizvodi sa fotografijom: ${shop?.proizvodi.filter((p) => p.slike.length).length ?? 0} od ${shop?.proizvodi.length ?? 0}`, href: '#/proizvodi' },
     { ok: slike.every((s) => s.alt.trim()), tekst: `Slike sa opisom: ${slike.filter((s) => s.alt.trim()).length} od ${slike.length}`, href: '#/slike' },

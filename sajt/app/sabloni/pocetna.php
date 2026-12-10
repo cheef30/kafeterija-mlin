@@ -274,9 +274,9 @@ $link = fn (string $l) => str_starts_with($l, '#') ? $l : u('/' . ltrim($l, '/')
         <?php endforeach ?>
       </div>
       <p style="margin-top:2.5rem;display:flex;flex-wrap:wrap;gap:1rem 2rem">
-        <?php foreach ($lokacije as $l): if ($url = spoljni($l['googleRecenzijeUrl'] ?? null)): ?>
+        <?php foreach ($lokacije as $l): $url = spoljni($l['googleRecenzijeUrl'] ?? null) ?? maps_url($l); ?>
         <a class="link ext" href="<?= e($url) ?>" target="_blank" rel="noopener">Sve recenzije na Google-u: <?= e($l['naziv']) ?></a>
-        <?php endif; endforeach ?>
+        <?php endforeach ?>
       </p>
     </div>
   </section>

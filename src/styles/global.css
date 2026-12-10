@@ -456,7 +456,7 @@ h3 {
 .label__name { color: inherit; text-decoration: none; }
 .label__name:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .label h3 { overflow-wrap: anywhere; hyphens: auto; }
-.product__za { font-weight: 400; color: var(--siva); }
+.product__za { font-weight: 400; color: inherit; }
 .slate {
   background: var(--grafit); color: var(--papir); padding: clamp(1.75rem, 4vw, 3rem);
   display: grid; gap: 2rem; align-items: center; max-width: 880px;

@@ -18,6 +18,8 @@ export interface Stanje {
   setup: boolean;
   korisnik: { korisnik: string; ime: string } | null;
   csrf: string;
+  /** hosting ume da napravi ZIP (backup) */
+  backup?: boolean;
 }
 
 async function zahtev<T = any>(akcija: string, opcije: { telo?: unknown; forma?: FormData; upit?: Record<string, string> } = {}): Promise<T> {

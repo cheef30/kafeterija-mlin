@@ -30,6 +30,7 @@ Pre kupovine je dobro da klijent pita podršku: „Da li Standard paket podržav
 | Meni i cene | stavke i cene po lokaciji, kategorije menija |
 | Lokacije i radno vreme | radno vreme (i za Google), opis, oznaka, adresa, link ka recenzijama |
 | Novosti i izdvajamo | What's New i kartice „Izdvajamo” |
+| Recenzije | prave recenzije gostiju (Google), sekcija „Rekli su o nama” na početnoj; prikazuje se kad postoji bar jedna |
 | Podešavanja | mejl, telefon, Instagram, kategorije proizvoda, **nalog i lozinka, korisnici, istorija izmena sa vraćanjem, backup** |
 
 Kako radi:
@@ -39,6 +40,8 @@ Kako radi:
 - Ako su dve osobe istovremeno menjale isti deo, admin to javi umesto da prepiše tuđu izmenu.
 - **Istorija:** za svaki deo sajta čuva se poslednjih 30 verzija (Podešavanja → Istorija izmena → izaberite deo → „Vrati ovu”).
 - **Backup:** Podešavanja → „Preuzmi backup” daje ZIP sa svim sadržajem i fotografijama. Preporuka: jednom mesečno.
+- **Obrisane fotografije** idu u kantu na serveru (`podaci/kanta/`) i čuvaju se 60 dana. Kad se vrati ranija verzija biblioteke slika, fotografije se vraćaju same.
+- **Bez „uskoro”:** podatak koji nije unet (cena, radno vreme) se na sajtu jednostavno ne prikazuje.
 
 ### Kategorije slika (gde se slika pojavljuje)
 | Kategorija | Gde | Koliko se prikazuje |

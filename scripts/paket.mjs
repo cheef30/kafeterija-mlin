@@ -100,10 +100,9 @@ await fs.writeFile(path.join(OUT, 'admin', 'manifest.webmanifest'), JSON.stringi
   ],
 }, null, 2));
 
-// 4) robots.txt i llms.txt za pravi domen
+// 4) robots.txt za pravi domen (llms.txt pravi PHP)
 await fs.writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${SAJT_URL}/sitemap.xml\n`);
-const llms = await fs.readFile(path.join(OUT, 'llms.txt'), 'utf8');
-await fs.writeFile(path.join(OUT, 'llms.txt'), llms.replaceAll('https://cheef30.github.io/kafeterija-mlin', SAJT_URL));
+await fs.rm(path.join(OUT, 'llms.txt'), { force: true }); // na hostingu ga pravi index.php iz trenutnih podataka
 
 // 5) Sadržaj (samo za prvu instalaciju) i ključ za prvo podešavanje admina
 const podaci = path.join(OUT, 'podaci');

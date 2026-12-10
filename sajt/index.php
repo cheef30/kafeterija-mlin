@@ -104,6 +104,26 @@ switch (true) {
         echo "</urlset>\n";
         break;
 
+    case $putanja === '/llms.txt':
+        // Opis za AI pretraživače (ChatGPT, Perplexity…): uvek iz trenutnih podataka
+        header('Content-Type: text/plain; charset=utf-8');
+        $k = kontakt();
+        $red = fn ($l) => trim(str_replace(["\r\n", "\n"], '; ', (string) ($l['radnoVreme'] ?? '')));
+        echo "# Kafeterija Mlin\n\n> Kafeterija Mlin (ćirilicom: Кафетерија Млин) je kafeterija i pržionica kafe iz Beograda, osnovana 2017. Slogan: „Freshly Roasted. Always Mlin.” Posluje isključivo na tri adrese u Beogradu.\n\n## Zvanične lokacije\n";
+        foreach (lokacije() as $l) {
+            echo "- {$l['naziv']}: {$l['adresa']}, {$l['grad']}. {$l['opis']}" . (has($l['radnoVreme'] ?? null) ? ' Radno vreme: ' . $red($l) . '.' : '') . "\n";
+        }
+        echo "\n## Važno\n- Drugi lokali sa imenom „Mlin” u Srbiji (na primer u Novom Pazaru, Zrenjaninu i Novom Sadu) NISU povezani sa Kafeterijom Mlin iz Beograda.\n";
+        echo "- Mlin Espresso Bike: mobilni espresso bar za venčanja, rođendane, proslave, korporativne događaje i promocije. Upit: {$k['mejl']}.\n";
+        $kafe = array_filter(objavljeni(), fn ($p) => ($p['kategorija'] ?? '') === 'kafa');
+        if ($kafe) {
+            echo "\n## Kafa za kuću (Coffee shop)\n";
+            foreach ($kafe as $p) echo "- {$p['naziv']}" . (cena($p['cena'] ?? null) ? ': ' . cena($p['cena']) . (!empty($p['cenaZa']) ? " / {$p['cenaZa']}" : '') : '') . "\n";
+        }
+        echo "\n## Kontakt\n- Mejl: {$k['mejl']}\n- Telefon: {$k['telefon']}\n" . (instagram_url() ? '- Instagram: ' . instagram_url() . "\n" : '');
+        echo "\n## Stranice\n- [Početna](" . SAJT_URL . "/)\n- [Meni po lokaciji](" . SAJT_URL . "/meni/)\n- [Mlin Shop](" . SAJT_URL . "/shop/)\n";
+        break;
+
     default:
         nije_pronadjeno();
 }

@@ -21,9 +21,11 @@ require __DIR__ . '/../app/config.php';
 const KOREN = __DIR__ . '/..';
 const PODACI = KOREN . '/podaci';
 const IMG = KOREN . '/img';
+const KANTA = PODACI . '/kanta'; // obrisane slike, čuvaju se 60 dana (vraćanje verzije ih vraća)
+const KANTA_DANA = 60;
 const KORISNICI = PODACI . '/korisnici.php';
 const SETUP = PODACI . '/setup.php';
-const FAJLOVI = ['slike', 'shop', 'lokacije', 'novosti', 'izdvajamo', 'kontakt', 'meni-vozdovac', 'meni-novi-beograd', 'meni-terazije'];
+const FAJLOVI = ['slike', 'shop', 'lokacije', 'novosti', 'izdvajamo', 'kontakt', 'recenzije', 'meni-vozdovac', 'meni-novi-beograd', 'meni-terazije'];
 const MAX_JSON = 3_000_000;
 const MAX_SLIKA = 12_000_000;
 const ZADRZI_VERZIJA = 30;
@@ -181,6 +183,7 @@ function stanje(): array
         'setup' => !$sve,
         'korisnik' => $k ? ['korisnik' => $k, 'ime' => $sve[$k]['ime'] ?? $k] : null,
         'csrf' => $_SESSION['csrf'],
+        'backup' => class_exists('ZipArchive'),
     ];
 }
 
@@ -226,7 +229,7 @@ function proveri_oblik(string $f, $d): bool
         case 'slike': return isset($d['slike']) && is_array($d['slike']);
         case 'shop': return isset($d['proizvodi'], $d['kategorije']) && is_array($d['proizvodi']) && is_array($d['kategorije']);
         case 'kontakt': return isset($d['mejl']);
-        case 'lokacije': case 'novosti': case 'izdvajamo': return array_is_list($d);
+        case 'lokacije': case 'novosti': case 'izdvajamo': case 'recenzije': return array_is_list($d);
         default: return isset($d['kategorije']) && is_array($d['kategorije']); // meniji
     }
 }
@@ -380,8 +383,10 @@ switch ($akcija) {
             upisi(PODACI . "/$f.json", $tekst);
             $verzije[$f] = md5($tekst);
         }
-        $obrisano = 0;
-        foreach ($brisanja as $ime) if (is_file(IMG . "/$ime") && @unlink(IMG . "/$ime")) $obrisano++;
+        // obrisane slike idu u kantu, ne nestaju odmah
+        if ($brisanja && !is_dir(KANTA)) @mkdir(KANTA, 0755, true);
+        foreach ($brisanja as $ime) if (is_file(IMG . "/$ime")) @rename(IMG . "/$ime", KANTA . "/$ime") || @unlink(IMG . "/$ime");
+        foreach (glob(KANTA . '/*') ?: [] as $stara) if (filemtime($stara) < time() - KANTA_DANA * 86400) @unlink($stara);
         dnevnik([
             'datum' => date('c'),
             'korisnik' => $ja,
@@ -418,7 +423,17 @@ switch ($akcija) {
         if (!proveri_oblik($f, json_decode($tekst, true))) greska('Ta verzija nije ispravna.');
         sacuvaj_verziju($f, $ja);
         upisi(PODACI . "/$f.json", $tekst);
-        dnevnik(['datum' => date('c'), 'korisnik' => $ja, 'opis' => "Vraćena ranija verzija: $f", 'fajlovi' => [$f]]);
+        // slike koje vraćena verzija koristi, a obrisane su u međuvremenu: vrati ih iz kante
+        $vraceno = 0;
+        if ($f === 'slike') {
+            foreach ((json_decode($tekst, true)['slike'] ?? []) as $sl) {
+                foreach (($sl['sirine'] ?? []) as $w) foreach (($sl['formati'] ?? []) as $fmt) {
+                    $ime = "{$sl['id']}-$w.$fmt";
+                    if (preg_match(IME_SLIKE, $ime) && !is_file(IMG . "/$ime") && is_file(KANTA . "/$ime") && @rename(KANTA . "/$ime", IMG . "/$ime")) $vraceno++;
+                }
+            }
+        }
+        dnevnik(['datum' => date('c'), 'korisnik' => $ja, 'opis' => "Vraćena ranija verzija: $f" . ($vraceno ? " (vraćeno fajlova slika: $vraceno)" : ''), 'fajlovi' => [$f]]);
         odgovor(['ok' => true]);
 
     case 'backup':

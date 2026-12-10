@@ -170,10 +170,14 @@ function Istorija() {
 }
 
 function Backup() {
+  const [moze, setMoze] = useState<boolean | null>(null);
+  useEffect(() => { api.stanje().then((s) => setMoze(s.backup !== false)).catch(() => setMoze(true)); }, []);
   return (
     <Card title="Rezervna kopija">
       <p>Preuzmite ceo sadržaj sajta (tekstove, cene, proizvode i sve fotografije) u jednom ZIP fajlu. Preporuka: jednom mesečno, i pre većih izmena.</p>
-      <div class="a-btn-row"><a class="a-btn a-btn--secondary" href={api.backupUrl()} download>Preuzmi backup</a></div>
+      {moze === false
+        ? <p class="a-alert a-alert--error">Hosting nema uključenu ZIP podršku za PHP, pa backup iz admina ne radi. Backup preuzmite iz panela hostinga ili zamolite podršku da uključi PHP „zip” modul.</p>
+        : <div class="a-btn-row"><a class="a-btn a-btn--secondary" href={api.backupUrl()} download>Preuzmi backup</a></div>}
     </Card>
   );
 }

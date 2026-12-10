@@ -13,6 +13,7 @@ export const FAJLOVI = {
   novosti: 'novosti',
   izdvajamo: 'izdvajamo',
   kontakt: 'kontakt',
+  recenzije: 'recenzije',
   ...Object.fromEntries(LOKACIJE.map((l) => [`meni-${l.id}`, `meni-${l.id}`])),
 } as Record<string, string>;
 
@@ -23,6 +24,7 @@ export const NAZIV_FAJLA: Record<string, string> = {
   novosti: 'Novosti',
   izdvajamo: 'Izdvajamo',
   kontakt: 'Kontakt',
+  recenzije: 'Recenzije',
   ...Object.fromEntries(LOKACIJE.map((l) => [`meni-${l.id}`, `Meni: ${l.naziv}`])),
 };
 
@@ -250,6 +252,8 @@ export function proveraPreObjave(): string[] {
   shop?.proizvodi.forEach((p) => {
     if (!p.naziv.trim()) problemi.push('Jedan proizvod nema naziv.');
   });
+  const rec = podaci<{ tekst: string; ime: string }[]>('recenzije') ?? [];
+  if (rec.some((r) => !r.tekst.trim() || !r.ime.trim())) problemi.push('Svaka recenzija mora da ima tekst i ime autora.');
   return problemi;
 }
 

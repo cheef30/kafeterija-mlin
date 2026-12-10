@@ -1,26 +1,7 @@
-// Sav JavaScript sajta: ručica mlina, kreda, krivulja prženja, mobilni meni.
+// Sav JavaScript sajta: kreda, krivulja prženja, mobilni meni, tabovi menija, filter Shop-a.
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* 1. Ručica mlina se okreće na skrol.
-   Krak se okreće oko osovine kao na pravom ručnom mlinu: gledano spreda, skraćuje se (cos). */
-const cranks = Array.from(document.querySelectorAll<SVGGElement>('.mlin-crank'));
-const PIVOT_OF = (g: SVGGElement) => Number(g.dataset.pivot ?? 0);
-if (cranks.length && !reduce) {
-  let ticking = false;
-  const turn = () => {
-    const theta = window.scrollY / 240;
-    const c = Math.cos(theta);
-    const sx = Math.abs(c) < 0.04 ? 0.04 * Math.sign(c || 1) : c;
-    for (const g of cranks) { const p = PIVOT_OF(g); g.setAttribute('transform', `translate(${p} 0) scale(${sx.toFixed(3)} 1) translate(${-p} 0)`); }
-    ticking = false;
-  };
-  window.addEventListener('scroll', () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(turn); }
-  }, { passive: true });
-  turn();
-}
-
-/* 2. Kredne ilustracije se iscrtavaju jednom, kad uđu u ekran. */
+/* 1. Kredne ilustracije se iscrtavaju jednom, kad uđu u ekran. */
 const chalks = document.querySelectorAll<SVGElement>('[data-chalk]');
 if (reduce || !('IntersectionObserver' in window)) {
   chalks.forEach((c) => c.classList.add('is-drawn'));
@@ -33,25 +14,37 @@ if (reduce || !('IntersectionObserver' in window)) {
   chalks.forEach((c) => io.observe(c));
 }
 
-/* 3. Krivulja prženja prati skrol. */
+/* 2. Krivulja prženja prati skrol. Meri se tek kad je blizu ekrana (bez preračuna cele strane pri učitavanju). */
 const curve = document.querySelector<HTMLElement>('[data-curve]');
 if (curve && !reduce) {
   let ticking = false;
   let max = 0; // crta se samo napred: kad je jednom nacrtana, ostaje
   const draw = () => {
+    ticking = false;
     const r = curve.getBoundingClientRect();
     const vh = window.innerHeight;
     max = Math.max(max, Math.min(1, Math.max(0, (vh * 0.95 - r.top) / (vh * 0.6))));
-    const p = max;
-    curve.style.setProperty('--draw', String(1 - p));
-    curve.style.setProperty('--dot', p > 0.97 ? '1' : '0');
-    ticking = false;
+    curve.style.setProperty('--draw', String(1 - max));
+    curve.style.setProperty('--dot', max > 0.97 ? '1' : '0');
+    if (max >= 1) window.removeEventListener('scroll', onScroll);
   };
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
-  draw();
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(draw); } };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      }
+    }, { rootMargin: '0px 0px 25% 0px' });
+    io.observe(curve);
+  } else {
+    curve.style.setProperty('--draw', '0');
+    curve.style.setProperty('--dot', '1');
+  }
 }
 
-/* 4. Mobilni meni (dialog). */
+/* 3. Mobilni meni (dialog). */
 const dlg = document.getElementById('mob') as HTMLDialogElement | null;
 const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
 if (dlg && openBtn) {
@@ -62,7 +55,7 @@ if (dlg && openBtn) {
   openBtn.setAttribute('aria-expanded', 'false');
 }
 
-/* 5. Tabovi menija po lokaciji (stanje u URL-u: /meni#terazije). */
+/* 4. Tabovi menija po lokaciji (stanje u URL-u: /meni#terazije). */
 const tablist = document.querySelector<HTMLElement>('[role="tablist"]');
 if (tablist) {
   const tabs = Array.from(tablist.querySelectorAll<HTMLAnchorElement>('[role="tab"]'));
@@ -101,7 +94,7 @@ if (tablist) {
   fromHash();
 }
 
-/* 6. Filter proizvoda u Shop-u. */
+/* 5. Filter proizvoda u Shop-u. */
 const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
 if (chips.length) {
   const items = Array.from(document.querySelectorAll<HTMLElement>('[data-kategorija]'));
