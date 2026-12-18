@@ -327,10 +327,18 @@ h3 {
   }
 }
 @media (min-width: 1024px) {
-  .hero__grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); min-height: calc(100svh - var(--header-h) - 58px); max-height: 980px; }
-  .hero__text { display: flex; flex-direction: column; justify-content: flex-end; padding-block: 4rem 4.5rem; }
+  /* Visina ekrana, najviše 980px; sadržaj nikad ne izlazi iz tamnog dela (bez max-height, koji je sekao tekst na širokim ekranima) */
+  .hero__grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); min-height: min(calc(100svh - var(--header-h) - 58px), 980px); }
+  .hero__text { display: flex; flex-direction: column; justify-content: flex-end; padding-block: 4rem 4.5rem; container-type: inline-size; }
+  /* Naslov: „ALWAYS MLIN.” je širok 5,18 em i mora da stane u jedan red (kolona + 14vw preko fotografije),
+     a ceo naslovni deo da stane u visinu ekrana. Bez container jedinica ostaje stara veličina. */
   .hero h1 { margin-right: -14vw; }
+  @supports (width: 1cqi) {
+    .hero h1 { font-size: clamp(4.5rem, min(var(--fs-hero), (100cqi + 14vw) / 5.45, (100svh - 22rem) / 2.7), 12.5rem); }
+  }
   .hero__photo { margin-right: calc(-1 * var(--gutter)); margin-left: calc(-6vw); }
+  /* Fotografija popunjava visinu koju odredi tekst, a ne diže red svojom visinom */
+  .hero__photo > picture { position: absolute; inset: 0; }
   .hero__photo::before {
     content: ''; position: absolute; inset: 0; z-index: 1;
     background: linear-gradient(90deg, var(--grafit) 0%, color-mix(in srgb, var(--grafit) 55%, transparent) 22%, transparent 48%);
