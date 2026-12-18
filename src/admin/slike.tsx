@@ -154,7 +154,7 @@ export function SlikeStrana() {
           <label class="a-sr" for="f-lok">Lokacija</label>
           <Select id="f-lok" value={lok} onValue={setLok} options={[{ value: '' as const, label: 'Sve lokacije' }, ...LOKACIJE.map((l) => ({ value: l.id, label: l.naziv }))]} />
           <label class="a-sr" for="f-q">Pretraga</label>
-          <Input id="f-q" type="search" placeholder="Pretraži po nazivu ili opisu" value={q} onValue={setQ} />
+          <Input id="f-q" type="search" placeholder="Pretraži slike" value={q} onValue={setQ} />
         </div>
         {katInfo && <p class="a-hint a-toolbar__info"><strong>Gde se pojavljuje:</strong> {katInfo.gde}</p>}
       </div>

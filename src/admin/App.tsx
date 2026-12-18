@@ -35,6 +35,8 @@ function Login() {
   const st = useStore();
   const [korisnik, setKorisnik] = useState('');
   const [lozinka, setLozinka] = useState('');
+  const [vidi, setVidi] = useState(false);
+  const [zapamti, setZapamti] = useState(true);
   const [pomoc, setPomoc] = useState(false);
   return (
     <main class="a-login">
@@ -42,13 +44,19 @@ function Login() {
         <div class="a-login__logo" dangerouslySetInnerHTML={{ __html: LOGO }} />
         <h1>Administracija sajta</h1>
         <p class="a-muted">Slike, proizvodi, meni i radno vreme Kafeterije Mlin.</p>
-        <form onSubmit={(e) => { e.preventDefault(); if (korisnik.trim() && lozinka) prijava(korisnik, lozinka); }}>
+        <form onSubmit={(e) => { e.preventDefault(); if (korisnik.trim() && lozinka) prijava(korisnik, lozinka, zapamti); }}>
           <Field label="Korisničko ime">
             {(id) => <Input id={id} autocomplete="username" autocapitalize="none" spellcheck={false} value={korisnik} onValue={setKorisnik} required />}
           </Field>
           <Field label="Lozinka" error={st.greska ?? undefined}>
-            {(id) => <Input id={id} type="password" autocomplete="current-password" value={lozinka} onValue={setLozinka} required />}
+            {(id) => (
+              <div class="a-pass">
+                <Input id={id} type={vidi ? 'text' : 'password'} autocomplete="current-password" value={lozinka} onValue={setLozinka} required />
+                <button type="button" class="a-pass__btn" aria-pressed={vidi} onClick={() => setVidi(!vidi)}>{vidi ? 'Sakrij' : 'Prikaži'}</button>
+              </div>
+            )}
           </Field>
+          <label class="a-check"><input type="checkbox" checked={zapamti} onChange={() => setZapamti(!zapamti)} /> Ostani prijavljen 30 dana na ovom uređaju</label>
           <button class="a-btn a-btn--primary a-btn--block" type="submit" disabled={st.ucitavanje || !korisnik.trim() || !lozinka}>
             {st.ucitavanje ? 'Proveravam…' : 'Prijavi se'}
           </button>

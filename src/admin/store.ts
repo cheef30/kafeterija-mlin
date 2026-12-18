@@ -101,10 +101,10 @@ export async function proveriSesiju(): Promise<void> {
   }
 }
 
-export async function prijava(korisnik: string, lozinka: string): Promise<void> {
+export async function prijava(korisnik: string, lozinka: string, zapamti = false): Promise<void> {
   emit({ ucitavanje: true, greska: null });
   try {
-    const s = await api.prijava(korisnik.trim(), lozinka);
+    const s = await api.prijava(korisnik.trim(), lozinka, zapamti);
     emit({ korisnik: s.korisnik ? korisnikIz(s.korisnik) : null, setup: false });
     await ucitaj();
   } catch (e) {

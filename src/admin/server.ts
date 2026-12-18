@@ -49,7 +49,7 @@ async function zahtev<T = any>(akcija: string, opcije: { telo?: unknown; forma?:
 
 export const api = {
   stanje: () => zahtev<Stanje>('stanje'),
-  prijava: (korisnik: string, lozinka: string) => zahtev<Stanje>('prijava', { telo: { korisnik, lozinka } }),
+  prijava: (korisnik: string, lozinka: string, zapamti = false) => zahtev<Stanje>('prijava', { telo: { korisnik, lozinka, zapamti } }),
   setup: (p: { kljuc: string; korisnik: string; ime: string; lozinka: string }) => zahtev<Stanje>('setup', { telo: p }),
   odjava: () => zahtev('odjava', { telo: {} }),
   sadrzaj: () => zahtev<{ fajlovi: Record<string, { tekst: string; verzija: string }>; dnevnik: Unos[] }>('sadrzaj'),

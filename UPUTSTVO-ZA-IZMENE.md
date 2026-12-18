@@ -27,7 +27,7 @@ Pre kupovine je dobro da klijent pita podršku: „Da li Standard paket podržav
 |---|---|
 | Slike | otpremanje fotografija, kategorija (gde se pojavljuje), lokacija, opis (alt), tačka fokusa, redosled, brisanje |
 | Proizvodi | dodavanje, izmena, dupliranje, brisanje, redosled; naziv, opisi, cena, „cena važi za” (npr. 250 g), akcijska cena, veličine, boje, detalji, dostupnost, zaliha, šifra, fotografije, vidljivost, istaknuto, limitirano |
-| Meni i cene | stavke i cene po lokaciji, kategorije menija |
+| Meni i cene | stavke i cene po lokaciji, kategorije menija, pretraga stavki („Pronađi stavku”) |
 | Lokacije i radno vreme | radno vreme (i za Google), opis, oznaka, adresa, link ka recenzijama |
 | Novosti i izdvajamo | What's New i kartice „Izdvajamo” |
 | Recenzije | prave recenzije gostiju (Google), sekcija „Rekli su o nama” na početnoj; prikazuje se kad postoji bar jedna |
@@ -61,7 +61,7 @@ Redosled menjate u prozoru slike („Postavi kao prvu”, „Napred”, „Nazad
 ## 3. Bezbednost admina
 - Prijava korisničkim imenom i lozinkom (bar 10 znakova). Lozinke se čuvaju šifrovano (`password_hash`) u `podaci/korisnici.php`, ne mogu da se pročitaju.
 - Posle 5 pogrešnih pokušaja sa iste adrese (ili 20 za isto korisničko ime) prijava je blokirana 15 minuta.
-- Sesija: HttpOnly + Secure + SameSite=Strict kolačić, odjava posle 8 sati neaktivnosti.
+- Sesija: HttpOnly + Secure + SameSite=Strict kolačić, odjava posle 8 sati neaktivnosti. Uz „Ostani prijavljen 30 dana” (podrazumevano uključeno, samo za sopstveni telefon ili računar) prijava traje 30 dana na tom uređaju; „Odjavi se” je prekida odmah.
 - Svaki upis traži CSRF token i mora da dolazi sa istog domena. Upisuju se samo poznati fajlovi i samo ispravan JSON; otpremljena slika mora da bude prava JPEG/WebP/AVIF slika sa ispravnim imenom.
 - `app/` i `podaci/` nisu dostupni preko weba (`.htaccess`).
 

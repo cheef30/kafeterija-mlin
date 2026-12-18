@@ -30,6 +30,7 @@ const MAX_JSON = 3_000_000;
 const MAX_SLIKA = 12_000_000;
 const ZADRZI_VERZIJA = 30;
 const NEAKTIVNOST = 8 * 3600;
+const ZAPAMCEN = 30 * 86400; // „Ostani prijavljen 30 dana”
 const BLOK_MINUTA = 15;
 const IME_SLIKE = '~^[a-z0-9]+(?:-[a-z0-9]+)*-\d{2,4}\.(webp|jpg|avif)$~';
 const IME_KORISNIKA = '~^[a-z0-9._-]{3,32}$~';
@@ -154,13 +155,13 @@ if (!is_dir($sesije)) @mkdir($sesije, 0700, true);
 if (is_dir($sesije) && is_writable($sesije)) session_save_path($sesije); // odvojeno od drugih sajtova na serveru
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
-ini_set('session.gc_maxlifetime', (string) NEAKTIVNOST);
+ini_set('session.gc_maxlifetime', (string) ZAPAMCEN); // folder sesija je samo naš; kraće sesije ističu po pravilu ispod
 session_name('mlin_admin');
 session_set_cookie_params(['lifetime' => 0, 'path' => BASE . '/admin/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
 session_start();
 
 if (isset($_SESSION['korisnik'])) {
-    $istekla = time() - (int) ($_SESSION['aktivno'] ?? 0) > NEAKTIVNOST;
+    $istekla = time() - (int) ($_SESSION['aktivno'] ?? 0) > (int) ($_SESSION['trajanje'] ?? NEAKTIVNOST);
     if ($istekla || !isset(korisnici()[$_SESSION['korisnik']])) {
         $_SESSION = [];
         session_regenerate_id(true);
@@ -187,12 +188,18 @@ function stanje(): array
     ];
 }
 
-function prijavi(string $korisnik): void
+function prijavi(string $korisnik, bool $zapamti = false): void
 {
     session_regenerate_id(true);
     $_SESSION['korisnik'] = $korisnik;
     $_SESSION['aktivno'] = time();
+    $_SESSION['trajanje'] = $zapamti ? ZAPAMCEN : NEAKTIVNOST;
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    if ($zapamti) {
+        // kolačić preživljava zatvaranje browsera (samo na uređaju gde je izabrano)
+        $p = session_get_cookie_params();
+        setcookie(session_name(), session_id(), ['expires' => time() + ZAPAMCEN, 'path' => $p['path'], 'secure' => $p['secure'], 'httponly' => true, 'samesite' => 'Strict']);
+    }
 }
 
 /* ---------- Istorija ---------- */
@@ -306,7 +313,7 @@ switch ($akcija) {
             $sve[$kor]['hash'] = password_hash($loz, PASSWORD_DEFAULT);
             sacuvaj_korisnike($sve);
         }
-        prijavi($kor);
+        prijavi($kor, !empty($ulaz['zapamti']));
         odgovor(stanje());
 
     case 'odjava':

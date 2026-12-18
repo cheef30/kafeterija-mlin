@@ -17,7 +17,12 @@ export function MeniStrana({ lok }: { lok: string }) {
   const kljuc = `meni-${l.id}`;
   const meni = podaci<MeniFajl>(kljuc);
   const [brisiKat, setBrisiKat] = useState<number | null>(null);
+  const [q, setQ] = useState('');
   if (!meni) return null;
+  const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'dj');
+  const trazi = norm(q.trim());
+  const pogodak = (s: Stavka) => !trazi || norm(`${s.naziv} ${s.opis}`).includes(trazi);
+  const pogodaka = trazi ? meni.kategorije.reduce((a, k) => a + k.stavke.filter(pogodak).length, 0) : 0;
   const set = (fn: (d: MeniFajl) => void) => izmeni<MeniFajl>(kljuc, fn);
   const broj = (v: string) => (v.trim() === '' ? null : Number(v.replace(/\./g, '').replace(',', '.')));
   const stavki = meni.kategorije.reduce((a, k) => a + k.stavke.length, 0);
@@ -32,8 +37,13 @@ export function MeniStrana({ lok }: { lok: string }) {
         {LOKACIJE.map((x) => <a href={`#/meni/${x.id}`} aria-current={x.id === l.id ? 'page' : undefined}>{x.naziv}</a>)}
       </nav>
       <p class="a-hint">Fotografije jelovnika za ovu lokaciju: {jelovnik}. <a href="#/slike">Dodajte ih u Slike</a>, kategorija „Meni: jelovnik”, lokacija {l.naziv}.</p>
+      <div class="a-search-sticky">
+        <label class="a-sr" for="meni-q">Pronađi stavku</label>
+        <Input id="meni-q" type="search" placeholder="Pronađi stavku, npr. cappuccino" value={q} onValue={setQ} />
+        {trazi && <p class="a-hint" role="status">{pogodaka ? `Pronađeno: ${pogodaka}` : 'Nema stavke sa tim nazivom.'}</p>}
+      </div>
 
-      {meni.kategorije.map((k, ki) => (
+      {meni.kategorije.map((k, ki) => (trazi && !k.stavke.some(pogodak)) ? null : (
         <Card id={`kat-${ki}`} actions={
           <div class="a-btn-row">
             <button type="button" class="a-icon-btn" aria-label="Kategoriju gore" disabled={ki === 0} onClick={() => set((d) => { d.kategorije = pomeri(d.kategorije, ki, -1); })}>↑</button>
@@ -50,7 +60,7 @@ export function MeniStrana({ lok }: { lok: string }) {
               <table class="a-table a-table--edit">
                 <thead><tr><th scope="col">Naziv</th><th scope="col">Opis</th><th scope="col">Cena (RSD)</th><th scope="col"><span class="a-sr">Akcije</span></th></tr></thead>
                 <tbody>
-                  {k.stavke.map((s, si) => (
+                  {k.stavke.map((s, si) => !pogodak(s) ? null : (
                     <tr>
                       <td><Input aria-label="Naziv stavke" value={s.naziv} onValue={(v) => set((d) => { d.kategorije[ki].stavke[si].naziv = v; })} /></td>
                       <td><Input aria-label="Opis stavke" value={s.opis} onValue={(v) => set((d) => { d.kategorije[ki].stavke[si].opis = v; })} /></td>
