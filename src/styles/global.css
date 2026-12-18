@@ -306,50 +306,69 @@ h3 {
   .strip a { padding-left: 0; min-height: 48px; }
 }
 
-/* ---------- Hero ---------- */
-.hero { position: relative; isolation: isolate; }
-.hero__grid { display: grid; }
-.hero__text { padding-block: clamp(2.5rem, 6vw, 5rem) 2rem; position: relative; z-index: 2; }
-.hero__eyebrow { color: var(--bakar-svetli); margin-bottom: 1.25rem; }
-.hero h1 { font-size: var(--fs-hero); text-transform: uppercase; line-height: 0.86; letter-spacing: -0.02em; }
+/* ---------- Hero ----------
+   Tekst levo na grafitu (poravnat sa .wrap), fotografija desno do ivice ekrana, čista ivica bez preklapanja.
+   Ispod teksta etiketa sa tri lokacije i stanjem „Otvoreno do …”. Telefon: tekst, fotografija, lokacije. */
+.hero { --side: var(--gutter); }
+.hero__grid {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+  grid-template-areas: '. text .' 'photo photo photo' '. locs .';
+}
+.hero__text { grid-area: text; padding-block: clamp(2.5rem, 7vw, 4rem) clamp(2rem, 6vw, 3rem); container-type: inline-size; }
+.hero__eyebrow { color: var(--bakar-svetli); }
+.hero h1 {
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
+  font-size: clamp(3rem, 12.5vw, 6.5rem);
+  text-transform: uppercase; line-height: 0.88; letter-spacing: -0.02em;
+}
+@supports (width: 1cqi) {
+  /* „ALWAYS MLIN.” je širok 5,18 em: uvek u jednom redu, i ceo hero staje u visinu ekrana */
+  .hero h1 { font-size: clamp(2.6rem, min(100cqi / 5.4, (100svh - 30rem) / 2.7), 7rem); }
+}
 .hero h1 .line { display: block; overflow: hidden; padding-bottom: 0.04em; }
 .hero h1 .line > span { display: block; }
-.hero__sub { margin-top: 1.5rem; max-width: 40ch; color: var(--siva-tamno); }
-.hero__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-.hero__photo { position: relative; }
-.hero__photo img { width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 1023px) {
-  .hero__photo { height: min(100vw, 60svh); min-height: 300px; margin-inline: calc(-1 * var(--gutter)); }
-  .hero__photo img { object-position: 50% 30%; }
-  .hero__photo::before {
-    content: ''; position: absolute; inset: 0 0 auto; height: 30%; z-index: 1;
-    background: linear-gradient(var(--grafit), transparent);
-  }
+.hero__sub { margin-top: clamp(1.25rem, 2.5vw, 1.75rem); max-width: 34ch; font-size: clamp(1.125rem, 1rem + 0.35vw, 1.3125rem); line-height: 1.5; color: color-mix(in srgb, var(--papir) 82%, var(--grafit)); text-wrap: pretty; }
+.hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; margin-top: clamp(1.75rem, 3vw, 2.5rem); }
+.hero__link { color: var(--papir); text-decoration-color: var(--bakar-svetli); }
+.hero__photo { grid-area: photo; position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--grafit-2); }
+.hero__photo > picture { position: absolute; inset: 0; }
+.hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; }
+
+.hero__locs { grid-area: locs; padding-block: 0.75rem 2rem; }
+.hero__locs li + li { border-top: 1px solid var(--grafit-linija); }
+.hero__locs a {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'n s' 'a s';
+  align-items: center; column-gap: 1rem; min-height: 64px; padding-block: 0.7rem;
+  color: inherit; text-decoration: none;
 }
+.hero__loc-n { grid-area: n; color: var(--bakar-svetli); }
+.hero__loc-a { grid-area: a; font-size: var(--fs-sm); color: color-mix(in srgb, var(--papir) 82%, var(--grafit)); }
+.hero__locs a:hover .hero__loc-a { color: var(--papir); text-decoration: underline; text-decoration-color: var(--bakar-svetli); text-underline-offset: 0.2em; }
+.hero__loc-s { grid-area: s; display: inline-flex; align-items: center; gap: 0.5em; font-size: var(--fs-sm); color: var(--siva-tamno); white-space: nowrap; }
+.hero__loc-s::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 1.5px solid currentColor; }
+.hero__loc-s.is-open { color: var(--papir); }
+.hero__loc-s.is-open::before { background: var(--tirkiz); border-color: var(--tirkiz); }
+
 @media (min-width: 1024px) {
-  /* Visina ekrana, najviše 980px; sadržaj nikad ne izlazi iz tamnog dela (bez max-height, koji je sekao tekst na širokim ekranima) */
-  .hero__grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); min-height: min(calc(100svh - var(--header-h) - 58px), 980px); }
-  .hero__text { display: flex; flex-direction: column; justify-content: flex-end; padding-block: 4rem 4.5rem; container-type: inline-size; }
-  /* Naslov: „ALWAYS MLIN.” je širok 5,18 em i mora da stane u jedan red (kolona + 14vw preko fotografije),
-     a ceo naslovni deo da stane u visinu ekrana. Bez container jedinica ostaje stara veličina. */
-  .hero h1 { margin-right: -14vw; }
-  @supports (width: 1cqi) {
-    .hero h1 { font-size: clamp(4.5rem, min(var(--fs-hero), (100cqi + 14vw) / 5.45, (100svh - 22rem) / 2.7), 12.5rem); }
+  .hero { --side: max(var(--gutter), calc((100vw - var(--maxw)) / 2 + var(--gutter))); }
+  .hero__grid {
+    grid-template-columns: var(--side) minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas: '. text photo' '. locs photo';
+    min-height: min(calc(100svh - var(--header-h)), 940px);
   }
-  .hero__photo { margin-right: calc(-1 * var(--gutter)); margin-left: calc(-6vw); }
-  /* Fotografija popunjava visinu koju odredi tekst, a ne diže red svojom visinom */
-  .hero__photo > picture { position: absolute; inset: 0; }
-  .hero__photo::before {
-    content: ''; position: absolute; inset: 0; z-index: 1;
-    background: linear-gradient(90deg, var(--grafit) 0%, color-mix(in srgb, var(--grafit) 55%, transparent) 22%, transparent 48%);
-  }
-  .hero__photo img { object-position: 50% 40%; }
+  .hero__text { align-self: center; padding: 3.5rem clamp(2.5rem, 4vw, 4.5rem) 2.5rem 0; }
+  .hero__photo { aspect-ratio: auto; }
+  .hero__photo img { object-position: 50% 66%; }
+  .hero__locs { padding: 0 clamp(2.5rem, 4vw, 4.5rem) 2.25rem 0; }
+  .hero__locs li { border-top: 1px solid var(--grafit-linija); }
+  .hero__locs a { grid-template-columns: 8.5rem minmax(0, 1fr) auto; grid-template-areas: 'n a s'; min-height: 52px; padding-block: 0.55rem; }
 }
-@media (min-width: 1440px) { .hero__photo { margin-right: calc((100vw - var(--maxw)) / -2 - var(--gutter)); } }
 @media (prefers-reduced-motion: no-preference) {
   .hero h1 .line > span { animation: rise 0.9s cubic-bezier(.2,.75,.15,1) both; }
   .hero h1 .line:nth-child(2) > span { animation-delay: 0.12s; }
-  .hero__eyebrow, .hero__sub, .hero__cta { animation: fade 0.8s ease 0.45s both; }
+  .hero__eyebrow, .hero__sub, .hero__cta, .hero__locs { animation: fade 0.8s ease 0.45s both; }
   @keyframes rise { from { transform: translateY(105%); } }
   @keyframes fade { from { opacity: 0; } }
 }

@@ -96,6 +96,54 @@ function radno_vreme(array $l): string
     return implode('<br>', array_map('e', $redovi));
 }
 
+/**
+ * Da li je lokacija sada otvorena, iz radnog vremena za Google (openingHoursSchema, npr. „Mo-Fr 08:00-22:00”).
+ * Vraća ['otvoreno' => bool, 'tekst' => „Otvoreno do 22:00” | „Otvara u 09:00” | „Otvara sutra u 08:00” | „Otvara u ponedeljak u 08:00”]
+ * ili null ako radno vreme nije uneto. Vreme je beogradsko (config.php).
+ */
+function status_lokacije(array $l, ?int $sada = null): ?array
+{
+    $unosi = $l['openingHoursSchema'] ?? null;
+    if (!is_array($unosi) || !$unosi) return null;
+    $DANI = ['Mo' => 1, 'Tu' => 2, 'We' => 3, 'Th' => 4, 'Fr' => 5, 'Sa' => 6, 'Su' => 7];
+    $raspored = []; // dan (1-7) => [[od, do] u minutima]
+    foreach ($unosi as $u) {
+        if (!is_string($u) || !preg_match('~^([A-Za-z,\-]+)\s+(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$~', trim($u), $m)) continue;
+        $od = (int) $m[2] * 60 + (int) $m[3];
+        $do = (int) $m[4] * 60 + (int) $m[5];
+        if ($do <= $od) $do += 24 * 60; // radi posle ponoći
+        foreach (explode(',', $m[1]) as $deo) {
+            $g = explode('-', $deo);
+            $a = $DANI[$g[0]] ?? null;
+            $b = $DANI[$g[1] ?? $g[0]] ?? null;
+            if (!$a || !$b) continue;
+            for ($d = $a, $i = 0; $i < 7; $d = $d % 7 + 1, $i++) {
+                $raspored[$d][] = [$od, $do];
+                if ($d === $b) break;
+            }
+        }
+    }
+    if (!$raspored) return null;
+    $sada ??= time();
+    $dan = (int) date('N', $sada);
+    $min = (int) date('G', $sada) * 60 + (int) date('i', $sada);
+    $hm = fn (int $x) => sprintf('%02d:%02d', intdiv($x % 1440, 60), $x % 60);
+    // juče posle ponoći (npr. do 02:00)
+    foreach ($raspored[($dan + 5) % 7 + 1] ?? [] as [$od, $do]) if ($do > 1440 && $min < $do - 1440) return ['otvoreno' => true, 'tekst' => 'Otvoreno do ' . $hm($do)];
+    foreach ($raspored[$dan] ?? [] as [$od, $do]) {
+        if ($min >= $od && $min < $do) return ['otvoreno' => true, 'tekst' => 'Otvoreno do ' . $hm($do)];
+    }
+    foreach ($raspored[$dan] ?? [] as [$od]) if ($min < $od) return ['otvoreno' => false, 'tekst' => 'Otvara u ' . $hm($od)];
+    // sledeći dan kad radi: „Otvara sutra u 08:00” ili „Otvara u ponedeljak u 08:00”
+    $NAZIVI = [1 => 'ponedeljak', 'utorak', 'sredu', 'četvrtak', 'petak', 'subotu', 'nedelju'];
+    for ($i = 1, $d = $dan % 7 + 1; $i <= 7; $i++, $d = $d % 7 + 1) {
+        if (empty($raspored[$d])) continue;
+        $u = $hm(min(array_column($raspored[$d], 0)));
+        return ['otvoreno' => false, 'tekst' => $i === 1 ? "Otvara sutra u $u" : "Otvara u {$NAZIVI[$d]} u $u"];
+    }
+    return null;
+}
+
 function maps_url(array $l): string
 {
     return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode("Kafeterija Mlin, {$l['adresa']}, {$l['grad']}");

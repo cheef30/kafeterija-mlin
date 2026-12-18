@@ -1,5 +1,5 @@
 <?php
-$heroSizes = '(min-width: 1024px) 54vw, 100vw';
+$heroSizes = '(min-width: 1024px) 58vw, 100vw';
 $hero = prva('hero');
 $przionica = prva('przionica');
 $bike = prva('bike');
@@ -41,9 +41,9 @@ $link = function (string $l): string {
 ?>
   <!-- HERO -->
   <section class="hero dark" aria-labelledby="hero-naslov">
-    <div class="wrap hero__grid">
+    <div class="hero__grid">
       <div class="hero__text">
-        <p class="hero__eyebrow mono">Kafeterija Mlin Official | Est. 2017</p>
+        <p class="hero__eyebrow mono">Pržionica i kafeterija · Beograd</p>
         <h1 id="hero-naslov">
           <span class="line"><span>Freshly Roasted.</span></span>
           <span class="line"><span>Always Mlin.</span></span>
@@ -51,14 +51,25 @@ $link = function (string $l): string {
         <p class="hero__sub">Od pažljivo odabranog zrna do savršene šoljice. Tri adrese u Beogradu.</p>
         <div class="hero__cta">
           <a class="btn" href="#lokacije">Pronađite nas</a>
-          <a class="btn btn--ghost" href="<?= u('/meni/') ?>">Pogledajte meni</a>
+          <a class="link hero__link" href="<?= u('/meni/') ?>">Pogledajte meni<span aria-hidden="true">&nbsp;→</span></a>
         </div>
       </div>
       <?php if ($hero): ?>
       <div class="hero__photo"><?= pic($hero['id'], $heroSizes, ['priority' => true]) ?></div>
       <?php endif ?>
+      <!-- Etiketa: tri lokacije i da li su sada otvorene (iz radnog vremena u adminu) -->
+      <ul class="hero__locs" role="list" aria-label="Lokacije i radno vreme danas">
+        <?php foreach ($lokacije as $l): $st = status_lokacije($l); ?>
+        <li>
+          <a href="<?= e(maps_url($l)) ?>" target="_blank" rel="noopener">
+            <span class="hero__loc-n mono"><?= e($l['naziv']) ?></span>
+            <span class="hero__loc-a"><?= e($l['adresa']) ?><span class="sr-only"> (otvara Google mape)</span></span>
+            <?php if ($st): ?><span class="hero__loc-s<?= $st['otvoreno'] ? ' is-open' : '' ?>"><?= e($st['tekst']) ?></span><?php endif ?>
+          </a>
+        </li>
+        <?php endforeach ?>
+      </ul>
     </div>
-    <?= sablon('traka') ?>
   </section>
 
   <!-- LOKACIJE -->

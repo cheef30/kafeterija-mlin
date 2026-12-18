@@ -33,12 +33,16 @@ Zabranjeno: gradijenti kao dekor (dozvoljen samo zatamnjujući gradijent preko f
 ## Raspored i ritam
 ```
 [header tanak · papir]  МЛИН (ručica)      Lokacije Pržionica Meni Shop Bike Novosti     EST. 2017
-[HERO · grafit]         ┌──────────────── tekst levo ─────┐┌──── foto desno do ivice ────┐
-                        │ KAFETERIJA MLIN OFFICIAL | 2017 ││  barista, МЛИН na kecelji   │
-                        │ FRESHLY ROASTED.                ││                              │
-                        │ ALWAYS MLIN.                    ││                              │
-                        └─────────────────────────────────┘└──────────────────────────────┘
-                        ═══ traka tri lokacije (mono, cela širina) ═══
+[HERO · grafit]         ┌──── tekst levo (5/12) ──────────┐┌──── foto desno do ivice (7/12) ─┐
+                        │ PRŽIONICA I KAFETERIJA · BEOGRAD ││  barista, МЛИН na kecelji        │
+                        │ FRESHLY / ROASTED. / ALWAYS MLIN.││  čista ivica: tekst NE prelazi   │
+                        │ podnaslov · [Pronađite nas] link ││  preko fotografije, bez          │
+                        │──────────────────────────────────││  gradijenta                      │
+                        │ VOŽDOVAC  Kostolačka 79  ● Otv.. ││                                  │
+                        │ etiketa: 3 lokacije + „Otvoreno  ││                                  │
+                        │ do 23:00” iz radnog vremena      ││                                  │
+                        └──────────────────────────────────┘└──────────────────────────────────┘
+                        (telefon: tekst, fotografija 4:3, lokacije)
 [LOKACIJE · papir]      tri uspravne kartice različitih kadrova, fotografija + etiketa ispod
                         (telefon: horizontalni swipe sa snap-om)
 [PRŽIONICA · grafit]    foto levo do ivice │ tekst klijenta desno; ispod krivulja prženja preko cele širine
@@ -65,7 +69,7 @@ Uglovi: 0 px (etikete su sečeni papir). Jedini izuzetak su dugmad sa 2 px. Senk
 
 ## Pregled plana prema podrazumevanim rešenjima (šta sam promenio)
 - **Krem + bakar** je blizu „AI krem + terakota” šablona. Brief ga zahteva, pa sam ga zadržao, ali pomerio: papir je tamniji i kraft-žutiji (`#EFE7DA`, ne `#F4F1EA`), bakar je metalan i braon (`#B5714E`, ne narandžasto-glineni), a stranica se smenjuje sa grafitnim blokovima i fotografijama, tako da krem nikad ne dominira.
-- **Mono oznake iznad svakog naslova** su šablon. Brief traži mono „etiketu”, pa je mono ograničen na stvarne podatke (adresa, koordinate, faza prženja, lot). Naslovi sekcija nemaju eyebrow, osim jedinog klijentovog „KAFETERIJA MLIN OFFICIAL | EST. 2017”.
+- **Mono oznake iznad svakog naslova** su šablon. Brief traži mono „etiketu”, pa je mono ograničen na stvarne podatke (adresa, koordinate, faza prženja, lot). Naslovi sekcija nemaju eyebrow, osim hero-a („PRŽIONICA I KAFETERIJA · BEOGRAD”; ranije „KAFETERIJA MLIN OFFICIAL | EST. 2017”, što je ponavljalo „EST. 2017” iz zaglavlja).
 - **Numeracija 01 / 07** postoji samo gde je sadržaj zaista niz: faze prženja. Lokacije nisu niz, pa nose oznaku lota i koordinate, ne redni broj.
-- **Centriran hero** je zamenjen asimetričnim: tekst levo na grafitu, fotografija se preliva do desne ivice. Telefon ima poseban raspored: tekst gore, fotografija ispod do dna ekrana.
+- **Centriran hero** je zamenjen asimetričnim: tekst levo na grafitu, fotografija do desne ivice. Naslov ne prelazi preko fotografije i nema zatamnjujućeg prelaza (prva verzija je to imala i delovala je mutno i natrpano); veličina naslova prati širinu kolone i visinu ekrana, pa je uvek u tri reda. Telefon ima poseban raspored: tekst gore, fotografija ispod do dna ekrana.
 - **Tri identične kartice lokacija**: svaka ima drugačiji kadar i drugačiju oznaku (TO GO, Subotom brunch, matična), a tekst je etiketa ispod slike, ne ikonica + naslov.

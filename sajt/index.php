@@ -57,7 +57,7 @@ switch (true) {
             'description' => 'Zvanični sajt Kafeterije Mlin. Sveže pržena kafa na tri adrese u Beogradu: Voždovac (Kostolačka 79), Novi Beograd (Španskih boraca 3) i Terazije 2GO (Terazije 23).',
             'path' => '/',
             'schema' => true,
-            'preload' => $hero ? preload_slike($hero, '(min-width: 1024px) 54vw, 100vw') : null,
+            'preload' => $hero ? preload_slike($hero, '(min-width: 1024px) 58vw, 100vw') : null,
         ]);
         break;
 
