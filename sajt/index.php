@@ -2,6 +2,27 @@
 // Ulazna tačka javnog sajta. Sve strane se prave iz šablona u app/sabloni/ i podataka u podaci/.
 declare(strict_types=1);
 require __DIR__ . '/app/lib.php';
+require __DIR__ . '/app/upit.php';
+
+// Ako neispravan podatak iz admina obori šablon, posetilac dobija kratku stranu sa kontaktom
+// (umesto prazne bele strane), a tačna greška ide u log hostinga.
+set_exception_handler(function (Throwable $g): void {
+    error_log('Mlin: ' . $g->getMessage() . ' @ ' . $g->getFile() . ':' . $g->getLine());
+    while (ob_get_level() > 0) ob_end_clean();
+    if (!headers_sent()) {
+        http_response_code(503);
+        header('Content-Type: text/html; charset=utf-8');
+        header('Retry-After: 300');
+        header('Cache-Control: no-store');
+    }
+    $k = @kontakt();
+    echo '<!doctype html><html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Kafeterija Mlin</title></head>'
+        . '<body style="font-family:system-ui,sans-serif;background:#1F1B17;color:#F4EFE6;display:grid;place-items:center;min-height:100vh;margin:0;padding:1.5rem;text-align:center">'
+        . '<div><h1 style="font-size:1.6rem">Kafeterija Mlin</h1><p>Sajt se upravo osvežava. Pokušajte ponovo za nekoliko minuta.</p>'
+        . (!empty($k['telefon']) ? '<p><a style="color:#D9A36A" href="' . e(tel_link()) . '">' . e($k['telefon']) . '</a></p>' : '')
+        . (!empty($k['mejl']) ? '<p><a style="color:#D9A36A" href="mailto:' . e($k['mejl']) . '">' . e($k['mejl']) . '</a></p>' : '')
+        . '</div></body></html>';
+});
 
 $putanja = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 if (BASE !== '' && str_starts_with($putanja, BASE)) $putanja = substr($putanja, strlen(BASE));
@@ -26,7 +47,7 @@ function nije_pronadjeno(): void
 
 // Kanonski oblik: kosa crta na kraju (/meni/), bez index.php
 if ($putanja === '/index.php') preusmeri('/');
-if (in_array($putanja, ['/meni', '/shop'], true) || preg_match('~^/shop/[a-z0-9-]+$~', $putanja)) preusmeri($putanja . '/');
+if (in_array($putanja, ['/meni', '/shop', '/upit'], true) || preg_match('~^/shop/[a-z0-9-]+$~', $putanja)) preusmeri($putanja . '/');
 
 switch (true) {
     case $putanja === '/':
@@ -95,9 +116,45 @@ switch (true) {
         ]);
         break;
 
+    case $putanja === '/upit/':
+        // Forma za upit: GET prikazuje formu (?tema=bike|shop|opste, ?proizvod=id), POST je obrađuje.
+        $json = str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+        $v = [];
+        $g = [];
+        $opsta = null;
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $r = obradi_upit($_POST);
+            if ($json) {
+                header('Content-Type: application/json; charset=utf-8');
+                header('Cache-Control: no-store');
+                http_response_code($r['ok'] ? 200 : 422);
+                echo json_encode(['ok' => $r['ok'], 'greske' => ($r['greske'] ?? []) ?: (object) [], 'opsta' => $r['opsta'] ?? null, 'token' => $r['ok'] ? null : upit_token(-5)], JSON_UNESCAPED_UNICODE);
+                break;
+            }
+            if ($r['ok']) {
+                header('Location: ' . u('/upit/?poslato=1'), true, 303);
+                break;
+            }
+            http_response_code(422);
+            ['v' => $v, 'greske' => $g, 'opsta' => $opsta] = $r;
+            $_GET['tema'] = $v['tema'];
+            $_GET['proizvod'] = $v['proizvod'] ?? '';
+        }
+        $tema = is_string($_GET['tema'] ?? null) && isset(UPIT_TEME[$_GET['tema']]) ? $_GET['tema'] : 'opste';
+        $p = is_string($_GET['proizvod'] ?? null) ? upit_proizvod($_GET['proizvod']) : null;
+        if ($p) $tema = 'shop';
+        header('Cache-Control: no-store'); // forma nosi vremenski potpis
+        strana(sablon('upit-strana', ['tema' => $tema, 'p' => $p, 'v' => $v, 'g' => $g, 'opsta' => $opsta, 'poslato' => !empty($_GET['poslato'])]), [
+            'title' => ($tema === 'bike' ? 'Upit za Mlin Espresso Bike' : ($tema === 'shop' ? 'Upit za Mlin Shop' : 'Pošaljite upit')) . ' · Kafeterija Mlin',
+            'description' => 'Pošaljite upit Kafeteriji Mlin: Mlin Espresso Bike za vaš događaj, kafa i artikli iz Mlin Shop-a ili bilo koje pitanje. Odgovaramo brzo.',
+            'current' => 'upit',
+            'path' => '/upit/' . ($tema !== 'opste' && !$p ? "?tema=$tema" : ''),
+        ]);
+        break;
+
     case $putanja === '/sitemap.xml':
         header('Content-Type: application/xml; charset=utf-8');
-        $strane = array_merge(['/', '/meni/', '/shop/'], array_map(fn ($p) => "/shop/{$p['id']}/", objavljeni()));
+        $strane = array_merge(['/', '/meni/', '/shop/', '/upit/', '/upit/?tema=bike'], array_map(fn ($p) => "/shop/{$p['id']}/", objavljeni()));
         $izmena = date('Y-m-d', (int) max(array_map(fn ($f) => (int) @filemtime($f), glob(PODACI . '/*.json') ?: [__FILE__])));
         echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
         foreach ($strane as $s) echo '  <url><loc>' . e(SAJT_URL . $s) . "</loc><lastmod>$izmena</lastmod></url>\n";
@@ -114,14 +171,14 @@ switch (true) {
             echo "- {$l['naziv']}: {$l['adresa']}, {$l['grad']}. {$l['opis']}" . (has($l['radnoVreme'] ?? null) ? ' Radno vreme: ' . $red($l) . '.' : '') . "\n";
         }
         echo "\n## Važno\n- Drugi lokali sa imenom „Mlin” u Srbiji (na primer u Novom Pazaru, Zrenjaninu i Novom Sadu) NISU povezani sa Kafeterijom Mlin iz Beograda.\n";
-        echo "- Mlin Espresso Bike: mobilni espresso bar za venčanja, rođendane, proslave, korporativne događaje i promocije. Upit: {$k['mejl']}.\n";
+        echo "- Mlin Espresso Bike: mobilni espresso bar za venčanja, rođendane, proslave, korporativne događaje i promocije. Upit: " . SAJT_URL . "/upit/?tema=bike ili {$k['mejl']}.\n";
         $kafe = array_filter(objavljeni(), fn ($p) => ($p['kategorija'] ?? '') === 'kafa');
         if ($kafe) {
             echo "\n## Kafa za kuću (Coffee shop)\n";
             foreach ($kafe as $p) echo "- {$p['naziv']}" . (cena($p['cena'] ?? null) ? ': ' . cena($p['cena']) . (!empty($p['cenaZa']) ? " / {$p['cenaZa']}" : '') : '') . "\n";
         }
         echo "\n## Kontakt\n- Mejl: {$k['mejl']}\n- Telefon: {$k['telefon']}\n" . (instagram_url() ? '- Instagram: ' . instagram_url() . "\n" : '');
-        echo "\n## Stranice\n- [Početna](" . SAJT_URL . "/)\n- [Meni po lokaciji](" . SAJT_URL . "/meni/)\n- [Mlin Shop](" . SAJT_URL . "/shop/)\n";
+        echo "\n## Stranice\n- [Početna](" . SAJT_URL . "/)\n- [Meni po lokaciji](" . SAJT_URL . "/meni/)\n- [Mlin Shop](" . SAJT_URL . "/shop/)\n- [Pošaljite upit](" . SAJT_URL . "/upit/)\n";
         break;
 
     default:

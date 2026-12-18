@@ -68,7 +68,49 @@ export const api = {
   dodajKorisnika: (p: { korisnik: string; ime: string; lozinka: string }) => zahtev('dodaj-korisnika', { telo: p }),
   obrisiKorisnika: (korisnik: string) => zahtev('obrisi-korisnika', { telo: { korisnik } }),
   backupUrl: () => `${API}?a=backup`,
+  upiti: () => zahtev<{ upiti: Upit[]; ukupno: number }>('upiti'),
+  upitStatus: (id: string, obradjen: boolean) => zahtev('upit-status', { telo: { id, obradjen } }),
+  upitObrisi: (id: string) => zahtev('upit-obrisi', { telo: { id } }),
+  mejl: () => zahtev<MejlPodesavanja>('mejl'),
+  mejlSacuvaj: (p: { za: string; od: string; smtp: { host: string; port: number; sifrovanje: 'ssl' | 'tls'; korisnik: string; lozinka: string; obrisiLozinku?: boolean } }) =>
+    zahtev('mejl-sacuvaj', { telo: p }),
+  mejlProba: () => zahtev<{ za: string; nacin: string }>('mejl-proba', { telo: {} }),
 };
+
+/** Upit poslat preko forme na sajtu (podaci/upiti/). */
+export interface Upit {
+  id: string;
+  datum: string;
+  obradjen: boolean;
+  obradio?: string | null;
+  tema: 'bike' | 'shop' | 'opste';
+  ime: string;
+  telefon: string;
+  mejl: string;
+  poruka: string;
+  datumDogadjaja?: string;
+  mesto?: string;
+  gosti?: string;
+  vrsta?: string;
+  proizvod?: string;
+  proizvodNaziv?: string;
+  velicina?: string;
+  boja?: string;
+  kolicina?: string;
+  preuzimanje?: string;
+  mejl_poslat?: boolean;
+  mejl_greska?: string | null;
+}
+
+export interface MejlPodesavanja {
+  za: string;
+  od: string;
+  podrazumevaniZa: string;
+  podrazumevaniOd: string;
+  smtp: { host: string; port: number; sifrovanje: 'ssl' | 'tls'; korisnik: string };
+  lozinkaPostavljena: boolean;
+  mailFunkcija: boolean;
+}
 
 export interface Unos {
   datum: string;

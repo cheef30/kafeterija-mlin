@@ -7,6 +7,7 @@
 //  - posle 5 pogrešnih pokušaja sa iste adrese prijava je blokirana 15 minuta
 //    (i 20 pogrešnih za isto korisničko ime, bez obzira na adresu);
 //  - sesija: HttpOnly + Secure + SameSite=Strict kolačić, nova sesija posle prijave, odjava posle 8 h neaktivnosti;
+//    promena lozinke odjavljuje sve ostale uređaje tog korisnika;
 //  - svaki zahtev koji menja podatke mora da pošalje CSRF token i da dolazi sa istog domena;
 //  - ime fajla slike i njen sadržaj (JPEG/WebP/AVIF potpis) se proveravaju pre upisa;
 //  - upisuju se samo poznati fajlovi (spisak FAJLOVI), uvek kao ispravan JSON.
@@ -17,6 +18,7 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
 require __DIR__ . '/../app/config.php';
+require __DIR__ . '/../app/mejl.php';
 
 const KOREN = __DIR__ . '/..';
 const PODACI = KOREN . '/podaci';
@@ -25,6 +27,8 @@ const KANTA = PODACI . '/kanta'; // obrisane slike, čuvaju se 60 dana (vraćanj
 const KANTA_DANA = 60;
 const KORISNICI = PODACI . '/korisnici.php';
 const SETUP = PODACI . '/setup.php';
+const UPITI = PODACI . '/upiti';
+const ID_UPITA = '~^\d{8}-\d{6}-[0-9a-f]{6}$~';
 const FAJLOVI = ['slike', 'shop', 'lokacije', 'novosti', 'izdvajamo', 'kontakt', 'recenzije', 'meni-vozdovac', 'meni-novi-beograd', 'meni-terazije'];
 const MAX_JSON = 3_000_000;
 const MAX_SLIKA = 12_000_000;
@@ -162,7 +166,10 @@ session_start();
 
 if (isset($_SESSION['korisnik'])) {
     $istekla = time() - (int) ($_SESSION['aktivno'] ?? 0) > (int) ($_SESSION['trajanje'] ?? NEAKTIVNOST);
-    if ($istekla || !isset(korisnici()[$_SESSION['korisnik']])) {
+    $nalog = korisnici()[$_SESSION['korisnik']] ?? null;
+    // posle promene lozinke važe samo prijave napravljene posle te promene (ostali uređaji se odjavljuju)
+    $staraLozinka = $nalog && (int) ($nalog['promena'] ?? 0) > (int) ($_SESSION['od'] ?? 0);
+    if ($istekla || !$nalog || $staraLozinka) {
         $_SESSION = [];
         session_regenerate_id(true);
     } else {
@@ -193,6 +200,7 @@ function prijavi(string $korisnik, bool $zapamti = false): void
     session_regenerate_id(true);
     $_SESSION['korisnik'] = $korisnik;
     $_SESSION['aktivno'] = time();
+    $_SESSION['od'] = time();
     $_SESSION['trajanje'] = $zapamti ? ZAPAMCEN : NEAKTIVNOST;
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
     if ($zapamti) {
@@ -314,6 +322,8 @@ switch ($akcija) {
             sacuvaj_korisnike($sve);
         }
         prijavi($kor, !empty($ulaz['zapamti']));
+        // stare sesije: hosting ne čisti ovaj folder sam (gc), pa ga čistimo pri prijavi
+        foreach (glob("$sesije/sess_*") ?: [] as $s) if (@filemtime($s) < time() - ZAPAMCEN) @unlink($s);
         odgovor(stanje());
 
     case 'odjava':
@@ -471,8 +481,10 @@ switch ($akcija) {
         $nova = (string) ($ulaz['nova'] ?? '');
         proveri_novu_lozinku($nova);
         $sve[$ja]['hash'] = password_hash($nova, PASSWORD_DEFAULT);
+        $sve[$ja]['promena'] = time();
         sacuvaj_korisnike($sve);
         session_regenerate_id(true);
+        $_SESSION['od'] = time(); // ovaj uređaj ostaje prijavljen, ostali se odjavljuju
         odgovor(['ok' => true]);
 
     case 'korisnici':
@@ -505,6 +517,87 @@ switch ($akcija) {
         sacuvaj_korisnike($sve);
         dnevnik(['datum' => date('c'), 'korisnik' => $ja, 'opis' => "Obrisan korisnik: $kor"]);
         odgovor(['ok' => true]);
+
+    /* ---------- Upiti sa sajta (forma /upit/) ---------- */
+    case 'upiti':
+        $sve = glob(UPITI . '/*.json') ?: [];
+        rsort($sve);
+        $out = [];
+        foreach (array_slice($sve, 0, 300) as $f) {
+            $u = json_decode((string) @file_get_contents($f), true);
+            if (is_array($u)) $out[] = $u;
+        }
+        odgovor(['upiti' => $out, 'ukupno' => count($sve)]);
+
+    case 'upit-status':
+        if (!$post) greska('Neispravan zahtev.', 405);
+        $id = (string) ($ulaz['id'] ?? '');
+        if (!preg_match(ID_UPITA, $id) || !is_file(UPITI . "/$id.json")) greska('Taj upit ne postoji.', 404);
+        $u = json_decode((string) file_get_contents(UPITI . "/$id.json"), true);
+        if (!is_array($u)) greska('Upit nije ispravan.', 500);
+        $u['obradjen'] = !empty($ulaz['obradjen']);
+        $u['obradio'] = $u['obradjen'] ? $ja : null;
+        upisi(UPITI . "/$id.json", json_encode($u, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        odgovor(['ok' => true]);
+
+    case 'upit-obrisi':
+        if (!$post) greska('Neispravan zahtev.', 405);
+        $id = (string) ($ulaz['id'] ?? '');
+        if (!preg_match(ID_UPITA, $id)) greska('Neispravan zahtev.');
+        @unlink(UPITI . "/$id.json");
+        dnevnik(['datum' => date('c'), 'korisnik' => $ja, 'opis' => 'Obrisan upit sa sajta']);
+        odgovor(['ok' => true]);
+
+    /* ---------- Mejl za upite ---------- */
+    case 'mejl':
+        $m = mejl_podesavanja();
+        $k = json_decode((string) @file_get_contents(PODACI . '/kontakt.json'), true);
+        odgovor([
+            'za' => $m['za'], 'od' => $m['od'],
+            'podrazumevaniZa' => (string) ($k['mejl'] ?? ''),
+            'podrazumevaniOd' => 'sajt@' . mejl_domen(),
+            'smtp' => ['host' => $m['smtp']['host'], 'port' => (int) $m['smtp']['port'], 'sifrovanje' => $m['smtp']['sifrovanje'], 'korisnik' => $m['smtp']['korisnik']],
+            'lozinkaPostavljena' => (string) $m['smtp']['lozinka'] !== '',
+            'mailFunkcija' => function_exists('mail'),
+        ]);
+
+    case 'mejl-sacuvaj':
+        if (!$post) greska('Neispravan zahtev.', 405);
+        $staro = mejl_podesavanja();
+        $za = trim((string) ($ulaz['za'] ?? ''));
+        $od = trim((string) ($ulaz['od'] ?? ''));
+        if ($za !== '' && !mejl_cista($za)) greska('Adresa za prijem upita nije ispravna.');
+        if ($od !== '' && !mejl_cista($od)) greska('Adresa pošiljaoca nije ispravna.');
+        if ($od !== '' && !str_ends_with(strtolower($od), '@' . strtolower(mejl_domen()))) greska('Adresa pošiljaoca mora biti na domenu sajta (@' . mejl_domen() . '), inače mejlovi završavaju u spamu.');
+        $s = is_array($ulaz['smtp'] ?? null) ? $ulaz['smtp'] : [];
+        $host = trim((string) ($s['host'] ?? ''));
+        if ($host !== '' && !preg_match('~^[a-z0-9.-]{3,253}$~i', $host)) greska('SMTP server nije ispravan (npr. mail.' . mejl_domen() . ').');
+        $port = (int) ($s['port'] ?? 465);
+        if ($port < 1 || $port > 65535) greska('Port nije ispravan.');
+        $lozinka = (string) ($s['lozinka'] ?? '');
+        $novo = [
+            'za' => $za, 'od' => $od,
+            'smtp' => [
+                'host' => $host, 'port' => $port,
+                'sifrovanje' => ($s['sifrovanje'] ?? 'ssl') === 'tls' ? 'tls' : 'ssl',
+                'korisnik' => trim((string) ($s['korisnik'] ?? '')),
+                'lozinka' => !empty($s['obrisiLozinku']) ? '' : ($lozinka !== '' ? $lozinka : (string) $staro['smtp']['lozinka']),
+            ],
+        ];
+        upisi(MEJL_PODESAVANJA, "<?php\n// Podešavanja mejla za upite (admin → Podešavanja). Nije dostupno preko weba.\nreturn " . var_export($novo, true) . ";\n");
+        @chmod(MEJL_PODESAVANJA, 0600);
+        dnevnik(['datum' => date('c'), 'korisnik' => $ja, 'opis' => 'Izmenjena podešavanja mejla za upite']);
+        odgovor(['ok' => true]);
+
+    case 'mejl-proba':
+        if (!$post) greska('Neispravan zahtev.', 405);
+        $m = mejl_podesavanja();
+        $k = json_decode((string) @file_get_contents(PODACI . '/kontakt.json'), true);
+        $za = mejl_cista((string) $m['za']) ?: (string) ($k['mejl'] ?? '');
+        $nacin = trim((string) $m['smtp']['host']) !== '' ? "SMTP ({$m['smtp']['host']}:{$m['smtp']['port']})" : 'PHP mail() hostinga';
+        $g = posalji_mejl($za, 'Probni mejl sa sajta ' . mejl_domen(), "Ovo je probni mejl iz admina sajta.\n\nAko ga vidite, upiti sa sajta stižu na ovu adresu.\nNačin slanja: $nacin\nPoslao: $ja, " . date('d.m.Y. H:i') . "\n\nAko je ovaj mejl u spamu, označite ga sa „Nije spam” i proverite SPF/DKIM za domen (uputstvo za sajt).");
+        if ($g) greska("Mejl nije poslat ($nacin): $g", 502);
+        odgovor(['ok' => true, 'za' => $za, 'nacin' => $nacin]);
 
     default:
         greska('Nepoznata akcija.', 404);

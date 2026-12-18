@@ -615,6 +615,8 @@ h3 {
 .chip { min-height: 44px; padding: 0 1rem; border: 1.5px solid var(--grafit); background: transparent; font-weight: 650; cursor: pointer; border-radius: 2px; }
 .chip[aria-pressed='true'] { background: var(--tirkiz); border-color: var(--tirkiz); color: var(--grafit); }
 .chip:hover:not([aria-pressed='true']) { background: var(--kraft); }
+.chip[aria-current='page'] { background: var(--tirkiz); border-color: var(--tirkiz); color: var(--grafit); }
+a.chip { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
 .products { display: grid; gap: 2.5rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 .products .product[hidden] { display: none; }
 .product__opts { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; color: var(--siva); font-size: var(--fs-sm); }
@@ -747,3 +749,41 @@ p.product__dost { margin-left: 0; justify-self: start; }
 }
 .label__top { flex-wrap: wrap; gap: 0.25rem 1rem; }
 .label__top span { white-space: nowrap; }
+
+/* ---------- Forma za upit (/upit/ i strana proizvoda) ---------- */
+.upit { padding-bottom: var(--sec-y); max-width: 920px; margin-inline: 0; }
+.upit__za { margin-bottom: 1.5rem; }
+.form { display: grid; gap: 1.25rem 1.5rem; }
+@media (min-width: 640px) { .form { grid-template-columns: 1fr 1fr; } }
+.form__f { display: grid; gap: 0.4rem; align-content: start; }
+.form__f--full, .form__opsta { grid-column: 1 / -1; }
+.form label { font-weight: 650; }
+.form input:not([type='hidden']), .form select, .form textarea {
+  width: 100%; min-height: 48px; padding: 0.65em 0.8em;
+  font: inherit; color: var(--grafit); background: #fffdf8;
+  border: 1.5px solid var(--grafit); border-radius: 2px;
+}
+.form textarea { min-height: 8.5rem; resize: vertical; line-height: 1.45; }
+.form select { appearance: none; padding-right: 2.4em; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--grafit) 50%), linear-gradient(135deg, var(--grafit) 50%, transparent 50%);
+  background-position: calc(100% - 1.15em) 55%, calc(100% - 0.8em) 55%; background-size: 0.35em 0.35em; background-repeat: no-repeat; }
+.form :is(input, select, textarea):focus-visible { outline: 3px solid var(--tirkiz-tamni); outline-offset: 1px; }
+.form [aria-invalid='true'] { border-color: #b3261e; box-shadow: inset 0 0 0 1px #b3261e; }
+.form__hint { font-size: var(--fs-sm); color: var(--siva); }
+.form__err { font-size: var(--fs-sm); font-weight: 650; color: #b3261e; }
+.form__opsta { border: 1.5px solid #b3261e; background: #fbeceb; color: #8c1d18; padding: 0.9rem 1.1rem; font-weight: 600; }
+.form__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 0.5rem; }
+.form__note { font-size: var(--fs-sm); max-width: 46ch; }
+.form__alt { font-size: var(--fs-sm); }
+.form__alt .link { min-height: 0; }
+.form button[disabled] { opacity: 0.65; cursor: progress; }
+/* `hidden` mora da pobedi display: grid/flex iz klasa (forma posle slanja, poruka o uspehu, greške) */
+.form[hidden], .form-ok[hidden], .form [hidden] { display: none; }
+/* Skriveno polje za botove: nije vidljivo ni dostupno čitačima ekrana */
+.form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form-ok { border: 1.5px solid var(--grafit); background: var(--kraft); padding: 1.5rem 1.75rem; display: grid; gap: 0.75rem; max-width: 62ch; }
+.form-ok__h { font-family: var(--f-display); font-stretch: 75%; font-weight: 750; font-size: var(--fs-h3); line-height: 1.05; }
+.pdp-upit { padding-bottom: var(--sec-y); }
+.pdp-upit__in { border-top: 1.5px solid var(--grafit); padding-top: clamp(2rem, 4vw, 3.5rem); display: grid; gap: 1.75rem; }
+@media (min-width: 1024px) { .pdp-upit__in { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 4rem; } }
+.pdp-upit h2 { font-size: clamp(2.4rem, 1.6rem + 3vw, 4rem); }

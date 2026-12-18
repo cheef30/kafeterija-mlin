@@ -167,7 +167,7 @@ export function NovostiStrana() {
   return (
     <>
       <PageHead title="Novosti i izdvajamo" desc="What's New prikazuje 3 najnovije novosti. Izdvajamo su dve velike kartice na početnoj."
-        actions={<Btn variant="primary" onClick={() => izmeni<Novost[]>('novosti', (d) => { d.unshift({ datum: new Date().toISOString().slice(0, 10), naslov: '', tekst: '', slika: null }); })}>Dodaj novost</Btn>} />
+        actions={<Btn variant="primary" onClick={() => izmeni<Novost[]>('novosti', (d) => { d.unshift({ datum: new Date().toLocaleDateString('sv-SE'), naslov: '', tekst: '', slika: null }); })}>Dodaj novost</Btn>} />
 
       <h2 class="a-section-title">Novosti</h2>
       {novosti.length === 0 && <Empty title="Nema novosti. Sekcija se ne prikazuje na sajtu." />}

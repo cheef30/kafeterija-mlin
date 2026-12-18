@@ -8,7 +8,8 @@
     "images": "node scripts/build-images.mjs",
     "fonts": "python scripts/fonts.py",
     "screenshots": "node scripts/screenshots.mjs",
-    "kljuc": "node scripts/kljuc.mjs"
+    "kljuc": "node scripts/kljuc.mjs",
+    "provera-hostinga": "node scripts/provera-hostinga.mjs"
   },
   "type": "module",
   "devDependencies": {

@@ -111,3 +111,48 @@ if (chips.length) {
     if (status) status.textContent = `Prikazano proizvoda: ${n}`;
   }));
 }
+
+/* 6. Forma za upit: šalje se bez osvežavanja strane (bez JS-a radi kao običan POST na /upit/). */
+document.querySelectorAll<HTMLFormElement>('form[data-upit]').forEach((form) => {
+  const ok = form.nextElementSibling as HTMLElement | null;
+  const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const prikazi = (greske: Record<string, string>, opsta: string | null) => {
+    form.querySelectorAll<HTMLElement>('[data-err]').forEach((el) => {
+      const k = el.dataset.err!;
+      const msg = k === 'opsta' ? opsta : greske[k];
+      el.textContent = msg ?? '';
+      el.hidden = !msg;
+      const polje = form.elements.namedItem(k);
+      if (polje instanceof HTMLElement && k !== 'opsta') {
+        if (msg) polje.setAttribute('aria-invalid', 'true'); else polje.removeAttribute('aria-invalid');
+      }
+    });
+    const prva = Object.keys(greske)[0];
+    const el = prva ? form.elements.namedItem(prva) : null;
+    if (el instanceof HTMLElement) el.focus();
+    else if (opsta) form.querySelector<HTMLElement>('[data-err="opsta"]')?.scrollIntoView({ block: 'center' });
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = 'Šaljem…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const data = await res.json();
+      if (data.ok) {
+        form.hidden = true;
+        if (ok) { ok.hidden = false; ok.focus(); }
+        return;
+      }
+      const tok = form.elements.namedItem('token');
+      if (tok instanceof HTMLInputElement && data.token) tok.value = data.token; // nov potpis za ponovno slanje
+      prikazi(data.greske ?? {}, data.opsta ?? null);
+    } catch {
+      prikazi({}, 'Upit nije poslat: nema veze sa serverom. Proverite internet i pokušajte ponovo, ili nas pozovite.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = btn.dataset.label ?? 'Pošalji upit';
+    }
+  });
+});

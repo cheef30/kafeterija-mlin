@@ -51,13 +51,23 @@ $n = count($imgs);
       <?php endif ?>
 
       <div class="pdp__actions">
-        <a class="btn" href="<?= e(upit($p)) ?>">Pošalji upit mejlom</a>
+        <a class="btn" href="#upit">Pošalji upit</a>
         <a class="btn btn--ghost" href="<?= e(tel_link()) ?>">Pozovite <?= e(telefon()) ?></a>
         <?php if ($wa = whatsapp_url("Zdravo, zanima me: {$p['naziv']}")): ?><a class="btn btn--ghost" href="<?= e($wa) ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif ?>
         <?php if ($vb = viber_url()): ?><a class="btn btn--ghost" href="<?= e($vb) ?>">Viber</a><?php endif ?>
         <?php if ($dm): ?><a class="btn btn--ghost" href="<?= e($dm) ?>" target="_blank" rel="noopener">Instagram DM</a><?php endif ?>
       </div>
-      <p class="muted pdp__note">Za upit o veličini i artiklu pišite nam ili nas pozovite, odgovaramo brzo. Preuzimanje je na jednoj od tri lokacije.</p>
+      <p class="muted pdp__note">Pošaljite upit preko forme ispod ili nas pozovite, odgovaramo brzo. Preuzimanje je na jednoj od tri lokacije.</p>
       <p><a class="link" href="<?= u('/shop/') ?>">Nazad na Shop</a></p>
     </div>
   </article>
+
+  <section class="wrap pdp-upit" id="upit" aria-labelledby="upit-naslov">
+    <div class="pdp-upit__in">
+      <div>
+        <h2 id="upit-naslov">Upit za ovaj proizvod</h2>
+        <p class="muted" style="margin-top:1rem;max-width:40ch">Javljamo se sa dostupnošću i dogovorom oko preuzimanja na jednoj od tri lokacije.</p>
+      </div>
+      <?= sablon('forma-upita', ['tema' => 'shop', 'p' => $p]) ?>
+    </div>
+  </section>

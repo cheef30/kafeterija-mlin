@@ -5,7 +5,7 @@ import { dodajSliku, izmeni, jeNova, obrisiSliku, podaci, toast, upotrebaSlike, 
 import { Btn, Confirm, Empty, Field, Input, Modal, PageHead, Select, TextArea, Thumb } from './ui';
 
 const lokNaziv = (id: string) => LOKACIJE.find((l) => l.id === id)?.naziv ?? '';
-const danas = () => new Date().toISOString().slice(0, 10);
+const danas = () => new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD po lokalnom vremenu (ne UTC)
 
 /* ---------- Otpremanje ---------- */
 export interface Napredak { ime: string; p: number; greska?: string; }

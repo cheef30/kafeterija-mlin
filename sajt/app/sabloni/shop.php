@@ -14,7 +14,7 @@ $dm = instagram_dm();
   </header>
 
   <section class="wrap" style="padding-bottom:var(--sec-y)" id="proizvodi" aria-label="Proizvodi">
-    <p class="intro-note">Za upit o veličini i artiklu pišite nam na mejl<?= $dm ? ' ili u Instagram DM' : '' ?>, ili nas pozovite na <a href="<?= e(tel_link()) ?>"><?= e(telefon()) ?></a>. Odgovaramo brzo.</p>
+    <p class="intro-note">Za upit o veličini i artiklu otvorite proizvod i pošaljite upit preko forme<?= $dm ? ', pišite nam u Instagram DM' : '' ?> ili nas pozovite na <a href="<?= e(tel_link()) ?>"><?= e(telefon()) ?></a>. Odgovaramo brzo.</p>
 
     <div class="chips" role="group" aria-label="Filtriraj proizvode">
       <?php foreach ($filteri as $i => $f): ?>
@@ -41,7 +41,7 @@ $dm = instagram_dm();
           <?php if ($dost): ?><span class="product__dost" data-dost="<?= e($p['dostupnost']) ?>"><?= e($dost) ?></span><?php endif ?>
         </p>
         <div class="product__actions">
-          <a class="btn btn--sm" href="<?= e(upit($p)) ?>">Pošalji upit<span class="sr-only"> za <?= e($p['naziv']) ?></span></a>
+          <a class="btn btn--sm" href="<?= e($url) ?>#upit">Pošalji upit<span class="sr-only"> za <?= e($p['naziv']) ?></span></a>
           <a class="link" href="<?= e(tel_link()) ?>">Pozovite<span class="sr-only"> <?= e(telefon()) ?></span></a>
           <a class="link" href="<?= e($url) ?>">Detalji<span class="sr-only"> o proizvodu <?= e($p['naziv']) ?></span></a>
           <?php if ($dm): ?><a class="link ext" href="<?= e($dm) ?>" target="_blank" rel="noopener">Piši nam na Instagramu</a><?php endif ?>

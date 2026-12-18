@@ -36,6 +36,8 @@ await fs.writeFile(path.join(OUT, 'app', 'config.php'), `<?php
 // BASE: prazno ako je sajt u korenu domena; npr. '/mlin' ako je u podfolderu.
 const SAJT_URL = '${SAJT_URL}';
 const BASE = '';
+// Datumi u istoriji izmena, sitemap-u i futeru po beogradskom vremenu (hosting je često na UTC).
+date_default_timezone_set('Europe/Belgrade');
 `);
 
 // 2) Logo u varijantama koje šabloni koriste

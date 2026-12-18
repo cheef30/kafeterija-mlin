@@ -180,7 +180,8 @@ $js = @filemtime(__DIR__ . '/../../js/site.js') ?: 1;
         <?php if ($ig): ?>
         <a href="<?= e($ig) ?>" target="_blank" rel="noopener">Instagram</a>
         <?php endif ?>
-        <p class="muted" style="margin-top:1rem">Espresso Bike za vaš događaj: pišite nam na mejl.</p>
+        <a href="<?= u('/upit/') ?>">Pošaljite upit</a>
+        <p class="muted" style="margin-top:1rem">Espresso Bike za vaš događaj: <a href="<?= u('/upit/?tema=bike') ?>">pošaljite upit</a>.</p>
       </div>
     </div>
     <div class="foot__mark"><?= logo('ceo') ?></div>

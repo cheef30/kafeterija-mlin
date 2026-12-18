@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { api, type Unos } from './server';
 import { NAZIV_FAJLA, FAJLOVI, brojIzmena, toast, ucitaj, useStore } from './store';
 import { Btn, Card, Confirm, Field, Input, Select } from './ui';
+import { MejlKartica } from './upiti';
 
 const vreme = (iso: string) => (iso ? new Date(iso).toLocaleString('sr-Latn-RS', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const greska = (e: unknown) => (e instanceof Error ? e.message : 'Došlo je do greške.');
@@ -10,6 +11,7 @@ const greska = (e: unknown) => (e instanceof Error ? e.message : 'Došlo je do g
 export function NalogKartice({ onOdjava }: { onOdjava: () => void }) {
   return (
     <>
+      <MejlKartica />
       <Lozinka />
       <Korisnici />
       <Istorija />

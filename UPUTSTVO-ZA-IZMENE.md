@@ -6,20 +6,61 @@ Pravilo za sav sadržaj: vrednost koju još nemamo piše se kao `"TODO"` (u admi
 
 ---
 
-## 1. Postavljanje na hosting (Stefan, jednom)
+## 1. Postavljanje (Stefan, jednom): domen na Loopia, hosting na Web Hosting Srbija
 
-1. Klijent kupi hosting (Standard ili jači, sa PHP-om) i domen `mlinkafeterija.rs` i da pristup panelu.
-2. Na računaru: `npm run paket`. Nastaju:
+Redosled: **1.1 → 1.6**. Ceo postupak traje oko sat vremena rada, plus čekanje da se DNS rasprostre (do 24–48 h).
+
+### 1.1 Pre kupovine: pitanja za podršku Web Hosting Srbija
+Pitajte podršku (ili proverite u opisu paketa):
+- „Da li paket ima PHP 8.1 ili noviji, `.htaccess` (Apache/LiteSpeed) i upis fajlova iz PHP-a?”
+- „Da li su uključene PHP ekstenzije **openssl** i **zip**?” (openssl: slanje upita preko SMTP-a; zip: backup iz admina)
+- „Da li PHP sajt može da šalje mejl preko SMTP-a sa mejl naloga na domenu (port 465)?”
+
+### 1.2 Domen: Loopia → Web Hosting Srbija (DNS)
+Preporuka: **domen ostaje registrovan kod Loopia, a nameserveri se prebacuju na Web Hosting Srbija.** Tada hosting sam vodi sve DNS zapise (sajt, mejl, SPF, DKIM) i ništa ne mora ručno da se prepisuje.
+
+1. **Pre promene** u Loopia Customer Zone otvorite DNS zapise domena i zapišite sve što postoji (npr. TXT za Google verifikaciju, MX ako domen već ima mejl). Posle promene te zapise treba ponovo uneti u cPanel → Zone Editor. Ako nema ničeg posebnog, preskočite.
+2. U klijent panelu Web Hosting Srbija (`cp.webhostingsrbija.rs`) ili u mejlu dobrodošlice pronađite **nameservere za vaš paket** (obično dva, oblika `ns1.…` i `ns2.…`). Prepišite ih tačno odatle.
+3. Loopia Customer Zone → domen `mlinkafeterija.rs` → **Name servers / DNS serveri** → upišite oba nameservera → sačuvajte.
+4. Čekajte da se promena rasprostre (najčešće nekoliko sati, najviše 24–48 h). Provera: `nslookup mlinkafeterija.rs` treba da vrati IP adresu servera Web Hosting Srbija.
+
+Druga mogućnost (samo ako DNS mora da ostane kod Loopia): u Loopia DNS-u postavite A zapise `@` i `www` na IP adresu servera iz cPanela, a za mejl prepišite MX, SPF (TXT) i DKIM (TXT) iz cPanel → Email Deliverability. To je više ručnog rada i lakše se pogreši.
+
+### 1.3 Hosting (cPanel)
+1. **PHP verzija:** cPanel → Select PHP Version (ili MultiPHP Manager) → **8.2 ili 8.3**. Uključite ekstenzije `openssl`, `zip` i `mbstring`.
+2. **SSL:** kad DNS proradi, cPanel → SSL/TLS Status → AutoSSL (Let's Encrypt) za `mlinkafeterija.rs`, `www.mlinkafeterija.rs` i `mail.mlinkafeterija.rs`. Sajt bez važećeg SSL-a ne treba puštati.
+
+### 1.4 Mejl za upite (forma na sajtu)
+Forma na sajtu (`/upit/` i na strani svakog proizvoda) svaki upit **prvo sačuva na serveru** (admin → Upiti), pa ga pošalje mejlom. Gostu se ne šalje automatski mejl. Kad klijent klikne „Odgovori” u Gmail-u, odgovor ide direktno gostu.
+
+1. cPanel → **Email Accounts** → napravite nalog `upit@mlinkafeterija.rs` sa jakom lozinkom. Taj nalog samo šalje; upiti stižu na Gmail klijenta.
+2. cPanel → **Email Deliverability**: SPF i DKIM moraju biti „Valid”. Ako nisu, kliknite „Repair” (sa nameserverima iz 1.2 to je automatski). Bez SPF/DKIM upiti završavaju u spamu.
+3. Opciono, ali preporučeno: Zone Editor → TXT zapis `_dmarc.mlinkafeterija.rs` sa vrednošću `v=DMARC1; p=none`.
+4. Posle instalacije (1.5): admin → **Podešavanja → Mejl za upite**:
+   - Upiti stižu na: `mlinkafeterija@gmail.com`
+   - Šalje se sa adrese: `upit@mlinkafeterija.rs`
+   - SMTP server: `mail.mlinkafeterija.rs`, SSL (port 465), korisnik `upit@mlinkafeterija.rs`, lozinka tog naloga
+   - **Sačuvaj**, pa **Pošalji probni mejl**. Proverite Gmail, i folder Spam. Ako je mejl u spamu: „Nije spam” i dodajte `upit@mlinkafeterija.rs` u kontakte.
+   - Ako probni mejl javi grešku sa sertifikatom (SSL za `mail.` još nije izdat), kao SMTP server upišite ime servera iz cPanela (Email Accounts → Connect Devices → „Outgoing Server”).
+5. Bez SMTP podešavanja sajt šalje preko PHP `mail()` hostinga. To obično radi, ali češće završava u spamu. Upit se u oba slučaja vidi u adminu.
+
+### 1.5 Instalacija sajta
+1. Na računaru: `npm run paket`. Nastaju:
    - `paket/mlin-prva-instalacija.zip`: ceo sajt sa sadržajem;
    - `paket/KLJUC-ZA-PODESAVANJE.txt`: jednokratni ključ za prvo podešavanje admina.
    Ako domen nije `mlinkafeterija.rs`: `SAJT_URL=https://drugi-domen.rs npm run paket`.
-3. U panelu hostinga, File Manager → `public_html`: otpremite `mlin-prva-instalacija.zip` i raspakujte ga **u** `public_html` (tako da su `index.php`, `.htaccess`, `admin/`, `app/`, `podaci/`, `img/` direktno u `public_html`). Obrišite ZIP posle raspakivanja.
-4. Proverite da je uključen besplatan SSL (Let's Encrypt). `.htaccess` sam prebacuje na `https://` i bez `www`.
-5. Otvorite `https://mlinkafeterija.rs/admin/`. Pojaviće se „Prvo podešavanje”: upišite ključ iz `KLJUC-ZA-PODESAVANJE.txt`, ime, korisničko ime i lozinku za klijenta (ili neka klijent to uradi sam). Ključ posle toga više ne važi i sam se briše sa servera.
-6. Proverite: početna, `/meni/`, `/shop/`, jedan proizvod, `/sitemap.xml`. Adrese `/podaci/shop.json` i `/app/config.php` moraju da vrate „403 Forbidden”.
-7. Google Search Console: dodajte domen i prijavite `https://mlinkafeterija.rs/sitemap.xml`.
+2. cPanel → File Manager → `public_html`: otpremite `mlin-prva-instalacija.zip` i raspakujte ga **u** `public_html` (tako da su `index.php`, `.htaccess`, `admin/`, `app/`, `podaci/`, `img/` direktno u `public_html`). Obrišite ZIP posle raspakivanja. Uključite „Show Hidden Files”, da se vidi `.htaccess`.
+3. Otvorite `https://mlinkafeterija.rs/admin/`. Pojaviće se „Prvo podešavanje”: upišite ključ iz `KLJUC-ZA-PODESAVANJE.txt`, ime, korisničko ime i lozinku (ili neka klijent to uradi sam). Ključ posle toga više ne važi i sam se briše sa servera.
+4. Admin → Podešavanja → Mejl za upite (korak 1.4.4).
 
-Pre kupovine je dobro da klijent pita podršku: „Da li Standard paket podržava PHP 8 sa upisom fajlova iz PHP-a i .htaccess?” (LiteSpeed/Apache: da).
+Probna instalacija pre prebacivanja DNS-a (opciono): u fajl `C:\Windows\System32\drivers\etc\hosts` (kao administrator) dodajte red `IP-ADRESA-SERVERA mlinkafeterija.rs` i otvorite sajt. Browser će upozoriti na sertifikat dok AutoSSL ne proradi. Posle provere obrišite taj red.
+
+### 1.6 Provera i posle puštanja
+1. Na računaru: `npm run provera-hostinga`. Proverava sve strane i proizvode, formu za upit, da `podaci/` i `app/` nisu dostupni spolja (403), preusmerenja na `https://` i bez `www`, bezbednosna zaglavlja (HSTS i ostala) i keš za slike i fontove. Svaki red mora da ima ✓. Ako `/podaci/...` ne vrati 403, sajt **ne sme** da ostane tako: hosting ne čita `.htaccess`, javite podršci.
+2. **Pravi upit:** sa telefona pošaljite jedan upit preko `https://mlinkafeterija.rs/upit/?tema=bike`. Mora da stigne na Gmail i da se vidi u admin → Upiti. Posle toga ga obrišite u adminu.
+3. Google Search Console: dodajte domen i prijavite `https://mlinkafeterija.rs/sitemap.xml`.
+4. Obrišite `.github/workflows/privremena-objava.yml` i u GitHub-u isključite Pages (Settings → Pages → Unpublish). Inače stara kopija na `cheef30.github.io/kafeterija-mlin/` ostaje javna (dupli sadržaj za Google), a njen admin menja sadržaj koji se na pravom sajtu više ne vidi.
+5. Google profil firme (Google Maps) za sve tri lokacije: kao „Website” upišite `https://mlinkafeterija.rs/`.
 
 ## 2. Admin panel (klijent)
 
@@ -30,8 +71,9 @@ Pre kupovine je dobro da klijent pita podršku: „Da li Standard paket podržav
 | Meni i cene | stavke i cene po lokaciji, kategorije menija, pretraga stavki („Pronađi stavku”) |
 | Lokacije i radno vreme | radno vreme (i za Google), opis, oznaka, adresa, link ka recenzijama |
 | Novosti i izdvajamo | What's New i kartice „Izdvajamo” |
+| Upiti | upiti iz forme na sajtu (Espresso Bike, Shop, pitanja): telefon, mejl, detalji; „Odgovori mejlom”, „Označi kao rešeno”. Broj novih se vidi u meniju admina |
 | Recenzije | prave recenzije gostiju (Google), sekcija „Rekli su o nama” na početnoj; prikazuje se kad postoji bar jedna |
-| Podešavanja | mejl, telefon, Instagram, prekidači „broj ima WhatsApp / Viber” (tada se pojave dugmad za upit), kategorije proizvoda, **nalog i lozinka, korisnici, istorija izmena sa vraćanjem, backup** |
+| Podešavanja | **mejl za upite (SMTP, probni mejl)**, mejl, telefon, Instagram, prekidači „broj ima WhatsApp / Viber” (tada se pojave dugmad za upit), kategorije proizvoda, **nalog i lozinka, korisnici, istorija izmena sa vraćanjem, backup** |
 
 Kako radi:
 - Sve izmene su prvo **nacrt** (traka na vrhu pokazuje koliko ih ima). **Objavi na sajt** šalje slike i sve izmene odjednom i one su odmah na sajtu. **Odbaci** vraća nacrt na stanje sa sajta.
@@ -61,6 +103,7 @@ Redosled menjate u prozoru slike („Postavi kao prvu”, „Napred”, „Nazad
 ## 3. Bezbednost admina
 - Prijava korisničkim imenom i lozinkom (bar 10 znakova). Lozinke se čuvaju šifrovano (`password_hash`) u `podaci/korisnici.php`, ne mogu da se pročitaju.
 - Posle 5 pogrešnih pokušaja sa iste adrese (ili 20 za isto korisničko ime) prijava je blokirana 15 minuta.
+- Promena lozinke odjavljuje sve ostale uređaje tog korisnika (npr. izgubljen telefon sa „Ostani prijavljen”).
 - Sesija: HttpOnly + Secure + SameSite=Strict kolačić, odjava posle 8 sati neaktivnosti. Uz „Ostani prijavljen 30 dana” (podrazumevano uključeno, samo za sopstveni telefon ili računar) prijava traje 30 dana na tom uređaju; „Odjavi se” je prekida odmah.
 - Svaki upis traži CSRF token i mora da dolazi sa istog domena. Upisuju se samo poznati fajlovi i samo ispravan JSON; otpremljena slika mora da bude prava JPEG/WebP/AVIF slika sa ispravnim imenom.
 - `app/` i `podaci/` nisu dostupni preko weba (`.htaccess`).
@@ -79,7 +122,8 @@ Redosled menjate u prozoru slike („Postavi kao prvu”, „Napred”, „Nazad
 | `sajt/index.php` | rute (/, /meni/, /shop/, /shop/proizvod/, /sitemap.xml, 404) |
 | `sajt/app/lib.php` | podaci, slike, cene, linkovi |
 | `sajt/app/sabloni/` | šabloni strana (okvir, početna, meni, shop, proizvod, 404) |
-| `sajt/admin/api.php` | API admina (prijava, čuvanje, slike, istorija, backup, korisnici) |
+| `sajt/admin/api.php` | API admina (prijava, čuvanje, slike, istorija, backup, korisnici, upiti, mejl) |
+| `sajt/app/upit.php`, `sajt/app/mejl.php` | forma za upit (provera, zaštita od spama, čuvanje) i slanje mejla (SMTP ili PHP mail) |
 | `src/admin/` | admin panel (Preact, gradi se u `admin/app.js`) |
 | `src/styles/global.css`, `src/scripts/site.ts` | stilovi i JS sajta |
 | `src/lib/wordmark.mjs` | logo МЛИН (SVG) |

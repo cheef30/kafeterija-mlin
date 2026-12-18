@@ -27,10 +27,17 @@ $vesti = podatak('novosti');
 usort($vesti, fn ($a, $b) => strcmp($b['datum'], $a['datum']));
 $vesti = array_slice($vesti, 0, 3);
 
-$bikeMail = mailto('Upit: Mlin Espresso Bike', "Zdravo,\n\nzanima nas Mlin Espresso Bike za naš događaj.\n\nDatum događaja:\nLokacija:\nBroj gostiju:\nVrsta događaja:\nKontakt telefon:\n\nHvala!");
-$shopMail = fn (string $naziv) => mailto("Upit: $naziv", "Zdravo,\n\nVeličina:\nKoličina:\nPreuzimanje na lokaciji:\n\nHvala!");
-$zvezde = fn ($n) => str_repeat('★', (int) round($n)) . str_repeat('☆', 5 - (int) round($n));
-$link = fn (string $l) => str_starts_with($l, '#') ? $l : u('/' . ltrim($l, '/'));
+$zvezde = function ($n): string {
+    $n = max(0, min(5, (int) round((float) $n)));
+    return str_repeat('★', $n) . str_repeat('☆', 5 - $n);
+};
+// Link iz admina: „#sekcija”, spoljni URL ili strana sajta („shop#proizvodi” → /shop/#proizvodi, bez 301 preusmerenja)
+$link = function (string $l): string {
+    if (str_starts_with($l, '#') || spoljni($l)) return $l;
+    $l = '/' . ltrim($l, '/');
+    $l = (string) preg_replace('~^/(meni|shop(?:/[a-z0-9-]+)?)(?=#|\?|$)~', '/$1/', $l);
+    return u($l);
+};
 ?>
   <!-- HERO -->
   <section class="hero dark" aria-labelledby="hero-naslov">
@@ -196,7 +203,7 @@ $link = fn (string $l) => str_starts_with($l, '#') ? $l : u('/' . ltrim($l, '/')
     <div class="wrap">
       <div class="sec-head sec-head--split">
         <h2 id="shop-naslov">Mlin Shop</h2>
-        <p class="lead muted">Kafa, šolje, majice i cegeri. Za upit nam pišite na mejl.</p>
+        <p class="lead muted">Kafa, šolje, majice i cegeri. Upit šaljete sa strane proizvoda.</p>
       </div>
       <ul class="shop-teaser" role="list">
         <?php foreach ($teaser as $i => $p):
@@ -210,7 +217,7 @@ $link = fn (string $l) => str_starts_with($l, '#') ? $l : u('/' . ltrim($l, '/')
           </a>
           <h3><a class="product__name" href="<?= e($url) ?>"><?= e($p['naziv']) ?></a></h3>
           <?php if ($cn): ?><p class="product__price"><?= e($cn) . cena_za($p) ?></p><?php endif ?>
-          <a class="link" href="<?= e($shopMail($p['naziv'])) ?>">Pošalji upit<span class="sr-only"> za <?= e($p['naziv']) ?></span></a>
+          <a class="link" href="<?= e($url) ?>#upit">Pošalji upit<span class="sr-only"> za <?= e($p['naziv']) ?></span></a>
         </li>
         <?php endforeach ?>
       </ul>
@@ -234,7 +241,7 @@ $link = fn (string $l) => str_starts_with($l, '#') ? $l : u('/' . ltrim($l, '/')
           <li>Venčanja</li><li>Rođendani</li><li>Proslave</li><li>Korporativni događaji</li><li>Promocije</li>
         </ul>
         <div class="bike__cta">
-          <a class="btn" href="<?= e($bikeMail) ?>">Pošaljite upit</a>
+          <a class="btn" href="<?= u('/upit/?tema=bike') ?>">Pošaljite upit</a>
           <a class="btn btn--ghost" href="<?= e(tel_link()) ?>">Pozovite <?= e(telefon()) ?></a>
           <?php if ($wa = whatsapp_url('Zdravo, zanima nas Mlin Espresso Bike za naš događaj.')): ?><a class="btn btn--ghost" href="<?= e($wa) ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif ?>
         </div>

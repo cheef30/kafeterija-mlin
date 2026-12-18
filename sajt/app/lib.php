@@ -101,11 +101,6 @@ function maps_url(array $l): string
     return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode("Kafeterija Mlin, {$l['adresa']}, {$l['grad']}");
 }
 
-function mailto(string $naslov, string $telo): string
-{
-    return 'mailto:' . (kontakt()['mejl'] ?? '') . '?subject=' . rawurlencode($naslov) . '&body=' . rawurlencode($telo);
-}
-
 function instagram_nalog(): ?string
 {
     $h = kontakt()['instagram'] ?? null;
@@ -296,19 +291,6 @@ function cene(array $p): array
 function cena_za(array $p): string
 {
     return !empty($p['cenaZa']) ? '<span class="product__za"> / ' . e($p['cenaZa']) . '</span>' : '';
-}
-
-function upit(array $p): string
-{
-    $v = $p['velicine'] ?? [];
-    $b = $p['boje'] ?? [];
-    return mailto(
-        "Upit: {$p['naziv']}",
-        "Zdravo,\n\nZanima me: {$p['naziv']}" . (!empty($p['sku']) ? " ({$p['sku']})" : '')
-        . "\nVeličina:" . ($v ? ' (' . implode(', ', $v) . ')' : '')
-        . "\nBoja:" . ($b ? ' (' . implode(', ', $b) . ')' : '')
-        . "\nKoličina:\nPreuzimanje na lokaciji:\n\nHvala!"
-    );
 }
 
 function detalj(array $p, string $naziv): string

@@ -12,6 +12,7 @@ import { SlikeStrana } from './slike';
 import { ProizvodiStrana, ProizvodForma } from './proizvodi';
 import { MeniStrana, LokacijeStrana, NovostiStrana, PodesavanjaStrana } from './sadrzaj';
 import { RecenzijeStrana } from './recenzije';
+import { UpitiStrana, useBrojNovihUpita } from './upiti';
 
 const LOGO = wordmarkSVG({ tagline: false, title: 'Kafeterija Mlin' });
 
@@ -114,6 +115,7 @@ function Setup() {
 /* ---------- Okvir ---------- */
 const NAV = [
   { href: '/', label: 'Pregled' },
+  { href: '/upiti', label: 'Upiti' },
   { href: '/slike', label: 'Slike' },
   { href: '/proizvodi', label: 'Proizvodi' },
   { href: '/meni/vozdovac', label: 'Meni i cene', match: '/meni' },
@@ -128,6 +130,7 @@ function Shell() {
   const route = useRoute();
   const [navOpen, setNavOpen] = useState(false);
   const [odjavaPitanje, setOdjavaPitanje] = useState(false);
+  const noviUpiti = useBrojNovihUpita();
   useEffect(() => setNavOpen(false), [route]);
 
   const ucitano = Object.keys(st.fajlovi).length > 0;
@@ -142,6 +145,7 @@ function Shell() {
   else if (route === '/lokacije') strana = <LokacijeStrana />;
   else if (route === '/novosti') strana = <NovostiStrana />;
   else if (route === '/recenzije') strana = <RecenzijeStrana />;
+  else if (route === '/upiti') strana = <UpitiStrana />;
   else if (route === '/podesavanja') strana = <PodesavanjaStrana korisnik={st.korisnik!.name} onOdjava={() => setOdjavaPitanje(true)} />;
   else strana = <PageHead title="Strana ne postoji" actions={<Btn onClick={() => navigate('/')}>Na pregled</Btn>} />;
 
@@ -160,7 +164,7 @@ function Shell() {
         </div>
         <nav id="a-nav" class="a-nav" aria-label="Administracija">
           <ul role="list">
-            {NAV.map((n) => <li><a href={`#${n.href}`} aria-current={aktivno(n) ? 'page' : undefined}>{n.label}</a></li>)}
+            {NAV.map((n) => <li><a href={`#${n.href}`} aria-current={aktivno(n) ? 'page' : undefined}>{n.label}{n.href === '/upiti' && noviUpiti > 0 && <span class="a-nav__count" aria-label={`, novih: ${noviUpiti}`}>{noviUpiti}</span>}</a></li>)}
           </ul>
           <div class="a-nav__foot">
             <a href={SAJT} target="_blank" rel="noopener">Otvori sajt ↗</a>
@@ -288,6 +292,7 @@ function Pregled() {
       <div class="a-dash">
         <Card title="Brze akcije">
           <div class="a-quick">
+            <a class="a-quick__item" href="#/upiti"><strong>Upiti sa sajta</strong><span>Espresso Bike, Shop, pitanja</span></a>
             <a class="a-quick__item" href="#/slike"><strong>Dodaj fotografije</strong><span>Lokacije, meni, hrana, proizvodi</span></a>
             <a class="a-quick__item" href="#/proizvodi/novi"><strong>Novi proizvod</strong><span>Šolje, majice, cegeri…</span></a>
             <a class="a-quick__item" href="#/meni/vozdovac"><strong>Izmeni cene</strong><span>Meni po lokaciji</span></a>
