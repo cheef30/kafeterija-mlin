@@ -31,7 +31,7 @@ Pre kupovine je dobro da klijent pita podršku: „Da li Standard paket podržav
 | Lokacije i radno vreme | radno vreme (i za Google), opis, oznaka, adresa, link ka recenzijama |
 | Novosti i izdvajamo | What's New i kartice „Izdvajamo” |
 | Recenzije | prave recenzije gostiju (Google), sekcija „Rekli su o nama” na početnoj; prikazuje se kad postoji bar jedna |
-| Podešavanja | mejl, telefon, Instagram, kategorije proizvoda, **nalog i lozinka, korisnici, istorija izmena sa vraćanjem, backup** |
+| Podešavanja | mejl, telefon, Instagram, prekidači „broj ima WhatsApp / Viber” (tada se pojave dugmad za upit), kategorije proizvoda, **nalog i lozinka, korisnici, istorija izmena sa vraćanjem, backup** |
 
 Kako radi:
 - Sve izmene su prvo **nacrt** (traka na vrhu pokazuje koliko ih ima). **Objavi na sajt** šalje slike i sve izmene odjednom i one su odmah na sajtu. **Odbaci** vraća nacrt na stanje sa sajta.

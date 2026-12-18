@@ -233,7 +233,11 @@ $link = fn (string $l) => str_starts_with($l, '#') ? $l : u('/' . ltrim($l, '/')
         <ul class="bike__tags" role="list" aria-label="Za koje događaje">
           <li>Venčanja</li><li>Rođendani</li><li>Proslave</li><li>Korporativni događaji</li><li>Promocije</li>
         </ul>
-        <div><a class="btn" href="<?= e($bikeMail) ?>">Pošaljite upit</a></div>
+        <div class="bike__cta">
+          <a class="btn" href="<?= e($bikeMail) ?>">Pošaljite upit</a>
+          <a class="btn btn--ghost" href="<?= e(tel_link()) ?>">Pozovite <?= e(telefon()) ?></a>
+          <?php if ($wa = whatsapp_url('Zdravo, zanima nas Mlin Espresso Bike za naš događaj.')): ?><a class="btn btn--ghost" href="<?= e($wa) ?>" target="_blank" rel="noopener">WhatsApp</a><?php endif ?>
+        </div>
       </div>
     </div>
   </section>

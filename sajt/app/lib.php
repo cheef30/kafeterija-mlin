@@ -114,6 +114,33 @@ function instagram_nalog(): ?string
     return $h !== '' ? $h : null;
 }
 
+/** Poziv: „tel:” link i broj kako se prikazuje. */
+function tel_link(): string
+{
+    return 'tel:' . preg_replace('~[^0-9+]~', '', (string) (kontakt()['telefonLink'] ?? ''));
+}
+
+function telefon(): string
+{
+    return (string) (kontakt()['telefon'] ?? '');
+}
+
+/** WhatsApp (samo ako je u adminu uključeno da broj ima WhatsApp), sa već upisanom porukom. */
+function whatsapp_url(string $poruka = ''): ?string
+{
+    if (empty(kontakt()['whatsapp'])) return null;
+    $broj = preg_replace('~\D~', '', (string) (kontakt()['telefonLink'] ?? ''));
+    return $broj ? "https://wa.me/$broj" . ($poruka !== '' ? '?text=' . rawurlencode($poruka) : '') : null;
+}
+
+/** Viber (samo ako je u adminu uključeno da broj ima Viber). */
+function viber_url(): ?string
+{
+    if (empty(kontakt()['viber'])) return null;
+    $broj = preg_replace('~[^0-9+]~', '', (string) (kontakt()['telefonLink'] ?? ''));
+    return $broj ? 'viber://chat?number=' . rawurlencode($broj) : null;
+}
+
 function instagram_url(): ?string
 {
     $h = instagram_nalog();

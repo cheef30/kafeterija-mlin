@@ -727,3 +727,23 @@ p.product__dost { margin-left: 0; justify-self: start; }
 .menu-grid--prost { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; }
 .menu-grid--prost figure { aspect-ratio: 4 / 5; grid-column: auto; grid-row: auto; }
 @media (min-width: 900px) { .menu-grid--prost { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; } }
+
+/* ---------- Telefon: kraća početna ---------- */
+.bike__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+@media (max-width: 767px) {
+  /* Coffee shop: kafe u vodoravnom klizaču, kao lokacije */
+  .beans {
+    grid-auto-flow: column; grid-auto-columns: 80%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+    gap: 1rem; padding-bottom: 1rem; scrollbar-width: thin;
+  }
+  .beans .label { scroll-snap-align: start; }
+  /* What's New: dve najnovije */
+  .news .news__item:nth-child(n+3) { display: none; }
+}
+@media (max-width: 899px) {
+  /* Iz našeg menija: 6 fotografija (puna mreža: bez f i g; prosta mreža: prvih 6) */
+  .menu-grid .mg-f, .menu-grid .mg-g, .menu-grid--prost figure:nth-child(n+7) { display: none; }
+}
+.label__top { flex-wrap: wrap; gap: 0.25rem 1rem; }
+.label__top span { white-space: nowrap; }

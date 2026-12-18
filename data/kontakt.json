@@ -3,5 +3,7 @@
   "telefon": "063 11 111 64",
   "telefonLink": "+381631111164",
   "instagram": "mlinkafeterija",
-  "_napomena": "instagram: upisati samo handle bez @ (npr. mlinkafeterija). Na izlogu stoji hashtag #mlinkafeterija, handle treba potvrditi sa klijentom."
+  "_napomena": "instagram: upisati samo handle bez @ (npr. mlinkafeterija). Na izlogu stoji hashtag #mlinkafeterija, handle treba potvrditi sa klijentom.",
+  "whatsapp": false,
+  "viber": false
 }

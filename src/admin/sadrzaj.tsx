@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { LOKACIJE, slug, type ShopFajl, type SlikeFajl } from '../lib/model';
 import { izmeni, podaci, toast, useStore } from './store';
 import { BiracSlika } from './slike';
-import { Btn, Card, Confirm, Empty, Field, Input, PageHead, Select, TextArea, Thumb, pomeri } from './ui';
+import { Btn, Card, Confirm, Empty, Field, Input, PageHead, Select, TextArea, Thumb, Toggle, pomeri } from './ui';
 import { navigate } from './router';
 import { NalogKartice } from './nalog';
 
@@ -256,6 +256,10 @@ export function PodesavanjaStrana({ onOdjava, korisnik }: { onOdjava: () => void
         <Field label="Instagram" hint="Samo naziv naloga, bez @ (npr. mlinkafeterija). Tada se pojavljuju link u futeru i dugme „Piši nam na Instagramu”.">
           {(fid) => <Input id={fid} value={tekst(k.instagram)} onValue={(v) => set({ instagram: v.replace(/^@/, '').trim() || 'TODO' })} placeholder="mlinkafeterija" />}
         </Field>
+        <Toggle checked={!!k.whatsapp} onChange={(v) => set({ whatsapp: v })} label="Ovaj broj ima WhatsApp"
+          hint="Uključite samo ako se na ovaj broj odgovara na WhatsApp-u. Tada se u Shop-u i kod Espresso Bike pojavi dugme WhatsApp sa već upisanom porukom." />
+        <Toggle checked={!!k.viber} onChange={(v) => set({ viber: v })} label="Ovaj broj ima Viber"
+          hint="Uključite samo ako se na ovaj broj odgovara na Viber-u. Tada se na strani proizvoda pojavi dugme Viber." />
       </Card>
       <Card title="Kategorije proizvoda">
         <ul class="a-list a-list--rows">
