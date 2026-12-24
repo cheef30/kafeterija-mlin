@@ -160,7 +160,10 @@ function ocisti_neuspehe(string $korisnik): void
 }
 
 /* ---------- Sesija ---------- */
-$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+// Iza nginx-a (hosting) PHP često vidi zahtev kao http, iako je posetilac na https:
+// zato važi i adresa sajta iz podešavanja (SAJT_URL počinje sa https://).
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+    || str_starts_with(SAJT_URL, 'https://');
 $sesije = PODACI . '/sesije';
 if (!is_dir($sesije)) @mkdir($sesije, 0700, true);
 if (is_dir($sesije) && is_writable($sesije)) session_save_path($sesije); // odvojeno od drugih sajtova na serveru
