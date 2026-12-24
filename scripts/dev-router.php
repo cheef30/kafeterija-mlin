@@ -2,7 +2,7 @@
 // Samo za lokalni rad (npm run dev → php -S): radi isto što i .htaccess na hostingu.
 $p = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $koren = $_SERVER['DOCUMENT_ROOT'];
-if (preg_match('~^/(app|podaci)(/|$)~', $p)) {
+if (preg_match('~^/(app|podaci)(/|$)~', $p) || preg_match('~/\.(user\.ini|ht)~', $p)) {
     http_response_code(403);
     exit('403');
 }

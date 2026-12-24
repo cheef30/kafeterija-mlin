@@ -11,7 +11,13 @@ const ok = (uslov, opis, detalj = '') => {
   console.log(`${uslov ? '✓' : '✗'} ${opis}${!uslov && detalj ? `  (${detalj})` : ''}`);
   if (!uslov) greske++;
 };
-const get = (p, o = {}) => fetch(p.startsWith('http') ? p : SAJT + p, { redirect: 'manual', ...o });
+// Telo odgovora se uvek pročita do kraja: neki serveri (i lokalni php -S) zatvaraju vezu posle svakog
+// zahteva, a nepročitan odgovor tada obori Node-ov HTTP klijent.
+const get = async (p, o = {}) => {
+  const r = await fetch(p.startsWith('http') ? p : SAJT + p, { redirect: 'manual', ...o });
+  const telo = await r.arrayBuffer();
+  return new Response([101, 204, 205, 304].includes(r.status) ? null : telo, { status: r.status, headers: r.headers });
+};
 
 console.log(`Provera: ${SAJT}\n`);
 
@@ -36,7 +42,7 @@ ok((await get('/ova-strana-ne-postoji')).status === 404, 'Nepostojeća strana vr
 ok((await get('/meni')).status === 301, '/meni preusmerava na /meni/ (301)');
 
 // 2) Zaštićeni folderi: ne smeju da se vide spolja
-for (const p of ['/podaci/shop.json', '/podaci/korisnici.php', '/podaci/dnevnik.json', '/podaci/prijave.json', '/podaci/sesije/', '/podaci/kanta/', '/podaci/mejl.php', '/podaci/tajna.php', '/podaci/upiti/', '/podaci/upiti-limit.json', '/app/config.php', '/app/lib.php', '/app/site.css']) {
+for (const p of ['/podaci/shop.json', '/podaci/korisnici.php', '/podaci/dnevnik.json', '/podaci/prijave.json', '/podaci/sesije/', '/podaci/kanta/', '/podaci/mejl.php', '/podaci/tajna.php', '/podaci/upiti/', '/podaci/upiti-limit.json', '/app/config.php', '/app/lib.php', '/app/site.css', '/admin/.user.ini']) {
   const r = await get(p);
   ok(r.status === 403 || r.status === 404, `${p} nije dostupan spolja`, `status ${r.status}: PROVERITE .htaccess!`);
 }

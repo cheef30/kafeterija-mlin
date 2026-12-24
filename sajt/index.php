@@ -1,6 +1,14 @@
 <?php
 // Ulazna tačka javnog sajta. Sve strane se prave iz šablona u app/sabloni/ i podataka u podaci/.
 declare(strict_types=1);
+
+// Sajt traži PHP 8. Ako je na hostingu izabrana starija verzija, jasna poruka umesto prazne strane.
+if (PHP_VERSION_ID < 80000) {
+    http_response_code(503);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><meta charset="utf-8"><title>Kafeterija Mlin</title><p style="font:18px/1.5 sans-serif;max-width:40em;margin:3em auto;padding:0 1em">Sajt zahteva PHP 8. U panelu hostinga izaberite PHP verziju 8.x (preporuka 8.3) za ovaj domen. Trenutno: PHP ' . PHP_VERSION . '.</p>';
+    exit;
+}
 require __DIR__ . '/app/lib.php';
 require __DIR__ . '/app/upit.php';
 

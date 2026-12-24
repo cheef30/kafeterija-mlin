@@ -1,5 +1,12 @@
 # Kafeterija Mlin: sve strane idu kroz index.php, statički fajlovi (img, fonts, js...) se služe direktno.
 Options -Indexes
+
+# Podešavanja PHP-a (.user.ini) i skriveni fajlovi nisu dostupni spolja
+<FilesMatch "^\.(user\.ini|ht)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
 DirectoryIndex index.php index.html
 
 <IfModule mod_rewrite.c>

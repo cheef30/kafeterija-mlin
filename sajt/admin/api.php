@@ -13,6 +13,13 @@
 //  - upisuju se samo poznati fajlovi (spisak FAJLOVI), uvek kao ispravan JSON.
 declare(strict_types=1);
 
+if (PHP_VERSION_ID < 80000) {
+    http_response_code(503);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['greska' => 'Admin zahteva PHP 8. U panelu hostinga izaberite PHP verziju 8.x (preporuka 8.3). Trenutno: PHP ' . PHP_VERSION . '.']);
+    exit;
+}
+
 // Greške se beleže u log hostinga, nikad ne idu u odgovor (ne otkrivaju putanje i ne kvare JSON).
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
