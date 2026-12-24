@@ -7,7 +7,7 @@
 // Ažuriranje nosi samo kod i slike iz repoa: sadržaj koji je klijent menjao u adminu (podaci/) se ne dira.
 import esbuild from 'esbuild';
 import fs from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -125,7 +125,10 @@ const zipuj = (ime, bez = []) => {
   const cilj = path.join(PAKET, ime);
   if (existsSync(cilj)) execFileSync(process.platform === 'win32' ? 'cmd' : 'rm', process.platform === 'win32' ? ['/c', 'del', '/q', cilj] : ['-f', cilj]);
   if (process.platform === 'win32') {
-    execFileSync(tar, ['-a', '-c', '-f', cilj, ...bez.flatMap((b) => ['--exclude', b]), '-C', OUT, '.']);
+    // Stavke korena se navode po imenu (ne „.”), da arhiva ne počinje folderom „./”
+    // koji Windows Explorer i neki paneli prikazuju kao prazan folder bez imena.
+    const stavke = readdirSync(OUT).filter((ime) => !bez.some((b) => b.replace(/^\.\//, '') === ime));
+    execFileSync(tar, ['-a', '-c', '-f', cilj, '-C', OUT, ...stavke]);
   } else {
     execFileSync('zip', ['-qr', cilj, '.', ...bez.flatMap((b) => ['-x', `${b}/*`])], { cwd: OUT });
   }
